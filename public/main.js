@@ -12,7 +12,6 @@ import "./js/features/calendario.js";
 import "./js/features/timeline.js";
 import "./js/features/biblioteca.js";
 import "./js/features/diario.js";
-import "./js/features/secreto.js";
 import "./js/features/memorias.js";
 import "./js/features/estatisticas.js";
 import "./js/features/premiacoes.js";

@@ -812,7 +812,8 @@ textarea { line-height: 1.5; }
   to { transform: rotate(360deg); }
 }
 .loading-heart {
-  font-size: 2.6rem;
+  width: 3rem;
+  height: auto;
   color: var(--accent);
   animation: heartbeat 1.1s ease-in-out infinite;
 }
@@ -1571,3 +1572,8 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
   .day-cell.today .day-number::before { content: ""; position: absolute; left: 50%; top: 50%; width: 1.75rem; height: 1.75rem; transform: translate(-50%, -50%); border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); z-index: -1; }
   .day-cell.today .day-number { padding: .2rem 0; }
 }
+
+/* Nosso diário: parte "Das duas" */
+.duas-topo h2 { font-family: var(--font-hand); font-size: 1.7rem; margin: 1.2rem 0 .6rem; }
+.duas-card { border-left: 4px solid var(--accent); }
+.duas-frase { font-family: "Lora", Georgia, serif; font-style: italic; }

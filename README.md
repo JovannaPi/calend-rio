@@ -18,9 +18,7 @@ Acesse `http://localhost:3000`. Na primeira vez, crie sua conta na aba **Cadastr
 - **Calendário** — provas, atividades, trabalhos, com tema/disciplina, equipe e descrição, compartilhado entre todos os logados; eventos podem repetir toda semana até uma data. Clicar num evento mostra os detalhes; editar é um botão à parte.
 - **Nossa Timeline** — linha do tempo com livros concluídos e datas especiais, em ordem cronológica.
 - **Biblioteca** — livros planejados, lendo, prontos pra trocar, concluídos e abandonados, em ordem de leitura (lendo agora em destaque, com progresso). Busca automática de livro (Google Books/Open Library), roleta visual (capa + título) pra sortear o próximo, progresso de leitura por capítulo, e uma "carta pro futuro" selada ao começar um livro (só revela quando as duas terminam). O **placar da leitura** mostra o livro de cada uma lado a lado, com capítulos feitos e a previsão de término no ritmo atual.
-- **Diário** — impressão, emoções e frase favorita por capítulo (durante a leitura, cada uma só vê o seu; quando o livro é concluído, o diário das duas aparece na cápsula do tempo das Memórias). A nota final aparece no último capítulo; livros sem número de capítulos têm o botão "Terminei este livro".
-- **Secreto** — sua teoria sobre o capítulo fica travada até a outra pessoa também enviar a dela; aí revela as duas juntas.
-- **Discussão** — chat por capítulo (ao vivo), liberado só depois da revelação do Secreto.
+- **Nosso diário** — um lugar só para as duas: por capítulo, cada uma escreve impressão, emoções, frase favorita e um palpite opcional. O que a outra escreveu sobre o mesmo capítulo só aparece depois que você salva a sua parte; aí também libera a conversa do capítulo (ao vivo). (A trava é só na tela; o banco permite ler tudo a quem está logada.)
 - **Estatísticas** — meta anual, hall da fama, sequência de leitura, notas médias, gêneros mais lidos, sugestões por pessoa.
 - **Premiações** — melhor personagem, cena favorita, teoria mais maluca e maior surpresa de cada livro (também reveladas só depois que as duas responderem).
 - **Memórias** — mural de frases favoritas e uma "cápsula do tempo" por livro concluído, com fotos, diário completo, premiações e as cartas seladas.
@@ -57,7 +55,6 @@ public/
       timeline.js
       biblioteca.js
       diario.js
-      secreto.js
       memorias.js
       estatisticas.js
       premiacoes.js

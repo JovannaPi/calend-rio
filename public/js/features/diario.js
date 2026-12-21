@@ -3,6 +3,8 @@ import {
   listenConfig,
   listenLivros,
   listenCapitulo,
+  listenComentarios,
+  enviarComentario,
   salvarCapitulo,
   atualizarLivro,
   updateConfig,
@@ -11,11 +13,11 @@ import {
 import { capituloLembrado, lembrarCapitulo, confetti, el, rascunho, barraEscritaRapida, hojeLocal } from "../core/util.js";
 
 const SUGESTOES_IMPRESSAO = [
-  "📖 Adorei esse capítulo",
-  "😢 Me emocionei muito",
-  "🤔 Não esperava essa reviravolta",
-  "💬 Preciso comentar isso com você",
-  "⭐ Um dos melhores até agora",
+  "Adorei esse capítulo",
+  "Me emocionei muito",
+  "Não esperava essa reviravolta",
+  "Preciso comentar isso com você",
+  "Um dos melhores até agora",
 ];
 
 const EMOCOES = ["❤", "😭", "😲", "😡", "🤔", "😂", "😰", "🥰", "😤", "🤯"];
@@ -58,6 +60,8 @@ function render() {
   const livro = livroAtual();
 
   if (!livro) {
+    if (unsubCap) { unsubCap(); unsubCap = null; }
+    if (unsubDiscussao) { unsubDiscussao(); unsubDiscussao = null; }
     livroAtualId = null;
     content.innerHTML = "";
     content.appendChild(el("p", "empty-hint", "Nenhum livro em leitura. Defina o livro atual na Biblioteca."));
@@ -114,6 +118,10 @@ function render() {
   capForm.id = "diarioCapForm";
   content.appendChild(capForm);
 
+  const duasArea = el("div");
+  duasArea.id = "diarioDuas";
+  content.appendChild(duasArea);
+
   const notasArea = el("div");
   notasArea.id = "diarioNotasArea";
   content.appendChild(notasArea);
@@ -154,109 +162,230 @@ function atualizarExtras(livro) {
   }
 }
 
+const SUGESTOES_TEORIA = [
+  "Eu acho que...",
+  "A reviravolta vai ser...",
+  "Aposto que o culpado é...",
+  "Isso vai terminar em tragédia",
+  "Tenho certeza que vai dar tudo certo",
+];
+
+const temConteudo = (e) => !!e && !!((e.impressao || "").trim() || (e.frase || "").trim() || (e.teoria || "").trim() || e.emocoes?.length || e.teoriaEnviada);
+let formDe = null; // "livro:capítulo" do formulário já montado (para não apagar o que está sendo digitado)
+let unsubDiscussao = null;
+let discussaoDe = null;
+
 function renderCapitulo(livro) {
   const me = getCurrentUser();
   const capForm = document.getElementById("diarioCapForm");
-  if (!capForm) return;
+  const duas = document.getElementById("diarioDuas");
+  if (!capForm || !duas) return;
   capForm.innerHTML = "";
+  duas.innerHTML = "";
+  formDe = null;
+  discussaoDe = null;
   if (unsubCap) unsubCap();
+  if (unsubDiscussao) { unsubDiscussao(); unsubDiscussao = null; }
 
-  // Ignora a confirmação instantânea (hasPendingWrites) da própria escrita —
-  // sem essa trava, o "Salvar" dispara um eco quase imediato do onSnapshot
-  // (o Firestore confirma local antes de ir pro servidor) que reconstruiria
-  // o formulário inteiro, trocando o botão em que a pessoa acabou de clicar
-  // por um novo, sem nenhum feedback visível, dando a impressão de que não
-  // salvou nada.
+  // O formulário é montado uma vez por capítulo; a parte "Das duas" se atualiza ao vivo.
+  // Ignora a confirmação instantânea (hasPendingWrites) da própria escrita para o botão
+  // não ser trocado sem feedback.
   unsubCap = listenCapitulo(livro.id, capNum, (cap, pendente) => {
     if (pendente) return;
-    const minha = cap.entradas?.[me.uid] || {};
-    capForm.innerHTML = "";
+    const chave = `${livro.id}:${capNum}`;
+    if (formDe !== chave) {
+      formDe = chave;
+      montarFormulario(livro, cap.entradas?.[me.uid] || {}, capForm);
+    }
+    atualizarDuas(livro, cap.entradas || {}, duas);
+  });
+}
 
-    const rascunhoImpressao = rascunho(`diario_${livro.id}_${capNum}_impressao_${me.uid}`);
-    const rascunhoFrase = rascunho(`diario_${livro.id}_${capNum}_frase_${me.uid}`);
+function montarFormulario(livro, minha, capForm) {
+  const me = getCurrentUser();
+  capForm.innerHTML = "";
+  const rascunhoImpressao = rascunho(`diario_${livro.id}_${capNum}_impressao_${me.uid}`);
+  const rascunhoFrase = rascunho(`diario_${livro.id}_${capNum}_frase_${me.uid}`);
+  const rascunhoTeoria = rascunho(`diario_${livro.id}_${capNum}_teoria_${me.uid}`);
 
-    const impressaoCard = el("div", "panel-card");
-    impressaoCard.appendChild(el("label", null, "Impressão geral"));
-    const impressaoInput = document.createElement("textarea");
-    impressaoInput.rows = 4;
-    impressaoInput.placeholder = "O que você achou deste capítulo?";
-    impressaoInput.value = rascunhoImpressao.get() || minha.impressao || "";
-    impressaoInput.addEventListener("input", () => rascunhoImpressao.set(impressaoInput.value));
-    impressaoCard.appendChild(barraEscritaRapida(impressaoInput, SUGESTOES_IMPRESSAO));
-    impressaoCard.appendChild(impressaoInput);
-    capForm.appendChild(impressaoCard);
+  const intro = el("p", "empty-hint", "Escreva o seu lado deste capítulo. Quando você salvar, o que ela escreveu sobre a mesma parte aparece logo abaixo (e o seu aparece para ela quando ela salvar o dela).");
+  capForm.appendChild(intro);
 
-    const emocoesCard = el("div", "panel-card");
-    emocoesCard.appendChild(el("label", null, "Como você se sentiu?"));
-    const emocoesRow = el("div", "emoji-row");
-    let emocoesSelecionadas = [...(minha.emocoes || [])];
-    EMOCOES.forEach((emo) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "emoji-btn" + (emocoesSelecionadas.includes(emo) ? " active" : "");
-      btn.textContent = emo;
-      btn.addEventListener("click", () => {
-        if (emocoesSelecionadas.includes(emo)) {
-          emocoesSelecionadas = emocoesSelecionadas.filter((e) => e !== emo);
-          btn.classList.remove("active");
-        } else {
-          emocoesSelecionadas.push(emo);
-          btn.classList.add("active");
-        }
-      });
-      emocoesRow.appendChild(btn);
-    });
-    emocoesCard.appendChild(emocoesRow);
-    capForm.appendChild(emocoesCard);
+  const impressaoCard = el("div", "panel-card");
+  impressaoCard.appendChild(el("label", null, "Impressão geral"));
+  const impressaoInput = document.createElement("textarea");
+  impressaoInput.rows = 4;
+  impressaoInput.placeholder = "O que você achou deste capítulo?";
+  impressaoInput.value = rascunhoImpressao.get() || minha.impressao || "";
+  impressaoInput.addEventListener("input", () => rascunhoImpressao.set(impressaoInput.value));
+  impressaoCard.appendChild(barraEscritaRapida(impressaoInput, SUGESTOES_IMPRESSAO));
+  impressaoCard.appendChild(impressaoInput);
+  capForm.appendChild(impressaoCard);
 
-    const fraseCard = el("div", "panel-card");
-    fraseCard.appendChild(el("label", null, "Frase favorita"));
-    const fraseInput = document.createElement("textarea");
-    fraseInput.rows = 2;
-    fraseInput.placeholder = "A frase que mais te marcou neste capítulo...";
-    fraseInput.value = rascunhoFrase.get() || minha.frase || "";
-    fraseInput.addEventListener("input", () => rascunhoFrase.set(fraseInput.value));
-    fraseCard.appendChild(fraseInput);
-    capForm.appendChild(fraseCard);
-
-    const saveBtn = el("button", "primary-btn full-width", "Salvar diário");
-    saveBtn.type = "button";
-    saveBtn.addEventListener("click", async () => {
-      saveBtn.textContent = "Salvando...";
-      saveBtn.disabled = true;
-      try {
-        await comTimeout(
-          salvarCapitulo(livro.id, capNum, {
-            entradas: {
-              [me.uid]: { impressao: impressaoInput.value, emocoes: emocoesSelecionadas, frase: fraseInput.value, name: me.name },
-            },
-          })
-        );
-        await registrarAtividade({
-          tipo: "diario",
-          uid: me.uid,
-          name: me.name,
-          livroId: livro.id,
-          livroTitulo: livro.titulo,
-          capitulo: capNum,
-        });
-        rascunhoImpressao.clear();
-        rascunhoFrase.clear();
-        saveBtn.textContent = "✓ Salvo!";
-        setTimeout(() => (saveBtn.textContent = "Salvar diário"), 1800);
-      } catch (err) {
-        console.error("Falha ao salvar diário:", err);
-        alert(
-          "Não consegui salvar (" +
-            (err?.code || err?.message || "erro desconhecido") +
-            "). Se isso continuar acontecendo, pode ser que as regras do Firestore ainda não foram publicadas no console do Firebase."
-        );
-        saveBtn.textContent = "Salvar diário";
-      } finally {
-        saveBtn.disabled = false;
+  const emocoesCard = el("div", "panel-card");
+  emocoesCard.appendChild(el("label", null, "Como você se sentiu?"));
+  const emocoesRow = el("div", "emoji-row");
+  let emocoesSelecionadas = [...(minha.emocoes || [])];
+  EMOCOES.forEach((emo) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "emoji-btn" + (emocoesSelecionadas.includes(emo) ? " active" : "");
+    btn.textContent = emo;
+    btn.addEventListener("click", () => {
+      if (emocoesSelecionadas.includes(emo)) {
+        emocoesSelecionadas = emocoesSelecionadas.filter((e) => e !== emo);
+        btn.classList.remove("active");
+      } else {
+        emocoesSelecionadas.push(emo);
+        btn.classList.add("active");
       }
     });
-    capForm.appendChild(saveBtn);
+    emocoesRow.appendChild(btn);
+  });
+  emocoesCard.appendChild(emocoesRow);
+  capForm.appendChild(emocoesCard);
+
+  const fraseCard = el("div", "panel-card");
+  fraseCard.appendChild(el("label", null, "Frase favorita"));
+  const fraseInput = document.createElement("textarea");
+  fraseInput.rows = 2;
+  fraseInput.placeholder = "A frase que mais te marcou neste capítulo...";
+  fraseInput.value = rascunhoFrase.get() || minha.frase || "";
+  fraseInput.addEventListener("input", () => rascunhoFrase.set(fraseInput.value));
+  fraseCard.appendChild(fraseInput);
+  capForm.appendChild(fraseCard);
+
+  const teoriaCard = el("div", "panel-card");
+  teoriaCard.appendChild(el("label", null, "Palpite (opcional)"));
+  const teoriaInput = document.createElement("textarea");
+  teoriaInput.rows = 3;
+  teoriaInput.placeholder = "O que você acha que vai acontecer? Quem é o culpado? Qual a reviravolta?";
+  teoriaInput.value = rascunhoTeoria.get() || minha.teoria || "";
+  teoriaInput.addEventListener("input", () => rascunhoTeoria.set(teoriaInput.value));
+  teoriaCard.appendChild(barraEscritaRapida(teoriaInput, SUGESTOES_TEORIA));
+  teoriaCard.appendChild(teoriaInput);
+  capForm.appendChild(teoriaCard);
+
+  const saveBtn = el("button", "primary-btn full-width", "Salvar no nosso diário");
+  saveBtn.type = "button";
+  saveBtn.addEventListener("click", async () => {
+    const dados = {
+      impressao: impressaoInput.value,
+      emocoes: emocoesSelecionadas,
+      frase: fraseInput.value,
+      teoria: teoriaInput.value.trim(),
+      name: me.name,
+    };
+    if (!temConteudo(dados)) { alert("Escreva alguma coisa antes de salvar."); return; }
+    dados.teoriaEnviada = true;
+    saveBtn.textContent = "Salvando...";
+    saveBtn.disabled = true;
+    try {
+      await comTimeout(salvarCapitulo(livro.id, capNum, { entradas: { [me.uid]: dados } }));
+      await registrarAtividade({ tipo: "diario", uid: me.uid, name: me.name, livroId: livro.id, livroTitulo: livro.titulo, capitulo: capNum });
+      rascunhoImpressao.clear();
+      rascunhoFrase.clear();
+      rascunhoTeoria.clear();
+      saveBtn.textContent = "✓ Salvo!";
+      setTimeout(() => (saveBtn.textContent = "Salvar no nosso diário"), 1800);
+    } catch (err) {
+      console.error("Falha ao salvar diário:", err);
+      alert(
+        "Não consegui salvar (" + (err?.code || err?.message || "erro desconhecido") + "). Se isso continuar acontecendo, pode ser que as regras do Firestore ainda não foram publicadas no console do Firebase."
+      );
+      saveBtn.textContent = "Salvar no nosso diário";
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+  capForm.appendChild(saveBtn);
+}
+
+// "Das duas": só mostra o que ela escreveu depois que EU salvei a minha parte do mesmo capítulo.
+function atualizarDuas(livro, entradas, duas) {
+  const me = getCurrentUser();
+  const minha = entradas[me.uid];
+  const euEscrevi = temConteudo(minha);
+  const outras = Object.entries(entradas).filter(([uid, e]) => uid !== me.uid && temConteudo(e));
+
+  let topo = duas.querySelector(".duas-topo");
+  if (!topo) {
+    topo = el("div", "duas-topo");
+    duas.appendChild(topo);
+  }
+  topo.innerHTML = "";
+  topo.appendChild(el("h2", null, `Das duas · capítulo ${capNum}`));
+
+  if (!euEscrevi) {
+    const box = el("div", "reveal-box");
+    box.appendChild(el("p", null, outras.length
+      ? `🔒 ${outras.map(([, e]) => (e.name || "Ela").split(" ")[0]).join(" e ")} já escreveu sobre este capítulo. Salve a sua parte para ler.`
+      : "Ninguém escreveu sobre este capítulo ainda. Escreva a sua parte acima."));
+    topo.appendChild(box);
+    if (unsubDiscussao) { unsubDiscussao(); unsubDiscussao = null; }
+    discussaoDe = null;
+    duas.querySelector(".duas-discussao")?.remove();
+    return;
+  }
+
+  const lista = [[me.uid, minha, true], ...outras.map(([uid, e]) => [uid, e, false])];
+  if (!outras.length) topo.appendChild(el("p", "empty-hint", "Sua parte está salva. Quando ela escrever a dela, aparece aqui."));
+  lista.forEach(([uid, e, minhaEntrada]) => {
+    const card = el("div", "panel-card duas-card");
+    card.appendChild(el("p", "event-title", minhaEntrada ? "Você" : e.name || "Ela"));
+    if (e.emocoes?.length) card.appendChild(el("p", null, e.emocoes.join(" ")));
+    if ((e.impressao || "").trim()) card.appendChild(el("p", null, e.impressao));
+    if ((e.frase || "").trim()) card.appendChild(el("p", "duas-frase", `“${e.frase.trim()}”`));
+    if ((e.teoria || "").trim()) card.appendChild(el("p", "event-meta", `Palpite: ${e.teoria}`));
+    topo.appendChild(card);
+  });
+
+  if (outras.length && discussaoDe !== `${livro.id}:${capNum}`) {
+    duas.querySelector(".duas-discussao")?.remove();
+    discussaoDe = `${livro.id}:${capNum}`;
+    const area = el("div", "duas-discussao");
+    duas.appendChild(area);
+    renderDiscussao(livro, area);
+  }
+}
+
+function renderDiscussao(livro, container) {
+  const me = getCurrentUser();
+  const box = el("div", "panel-card");
+  box.appendChild(el("h2", null, "Conversa"));
+  const messagesEl = el("div", "chat-messages small");
+  box.appendChild(messagesEl);
+  const form = document.createElement("form");
+  form.className = "chat-form";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "Comentar...";
+  input.required = true;
+  const btn = el("button", "primary-btn", "Enviar");
+  btn.type = "submit";
+  form.appendChild(input);
+  form.appendChild(btn);
+  box.appendChild(form);
+  container.appendChild(box);
+
+  const capDaConversa = capNum;
+  if (unsubDiscussao) unsubDiscussao();
+  unsubDiscussao = listenComentarios(livro.id, capDaConversa, (comentarios) => {
+    messagesEl.innerHTML = "";
+    comentarios.forEach((c) => {
+      const bubble = el("div", "chat-bubble" + (c.uid === me.uid ? " mine" : ""));
+      bubble.appendChild(el("div", "chat-author", c.name || "Alguém"));
+      bubble.appendChild(el("div", null, c.text));
+      messagesEl.appendChild(bubble);
+    });
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    await enviarComentario(livro.id, capDaConversa, { text, uid: me.uid, name: me.name });
   });
 }
 

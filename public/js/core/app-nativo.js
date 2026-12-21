@@ -11,11 +11,11 @@ const nativo = !!Capacitor?.isNativePlatform?.();
 if (nativo) {
   const { App, SplashScreen, LocalNotifications } = Capacitor.Plugins;
 
-  // Trava por digital/rosto ao entrar em Diário ou Secreto — são as abas
-  // pessoais, que cada uma escreve sem a outra ver antes da hora. Se o
+  // Trava por digital/rosto ao entrar no Nosso diário — cada uma escreve
+  // sem a outra ver antes da hora. Se o
   // aparelho não tem biometria configurada, entra direto sem travar (nunca
   // bloqueia quem não tem como desbloquear).
-  const ABAS_PRIVADAS = ["diario", "secreto"];
+  const ABAS_PRIVADAS = ["diario"];
   const desbloqueadasNestaSessao = new Set();
   let biometriaDisponivel = false;
 
@@ -36,7 +36,7 @@ if (nativo) {
       e.stopImmediatePropagation();
       try {
         await BiometricAuth.authenticate({
-          reason: tab === "diario" ? "Confirme sua digital pra abrir o Diário" : "Confirme sua digital pra abrir o Secreto",
+          reason: "Confirme sua digital pra abrir o Nosso diário",
           cancelTitle: "Cancelar",
           allowDeviceCredentials: true,
         });
