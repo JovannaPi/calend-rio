@@ -67,8 +67,11 @@ function render() {
 
     const card = el("div", "panel-card timeline-card");
     const d = new Date(entrada.data + "T00:00:00");
-    const dataLabel = el("div", "event-meta", d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }));
-    card.appendChild(dataLabel);
+    const topo = el("div", "timeline-topo");
+    topo.appendChild(el("span", "event-type-tag timeline-tipo-" + entrada.tipo, TIPO_LABEL[entrada.tipo]));
+    topo.appendChild(el("span", "timeline-data-label", d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(/\./g, "")));
+    if (entrada.criadoPorName) topo.appendChild(personTag(entrada.criadoPorName, entrada.criadoPorUid));
+    card.appendChild(topo);
 
     if (entrada.foto) {
       const img = document.createElement("img");
@@ -76,11 +79,6 @@ function render() {
       img.className = "timeline-foto";
       card.appendChild(img);
     }
-
-    const tagRow = el("div", "status-row");
-    tagRow.appendChild(el("span", "event-type-tag timeline-tipo-" + entrada.tipo, TIPO_LABEL[entrada.tipo]));
-    if (entrada.criadoPorName) tagRow.appendChild(personTag(entrada.criadoPorName, entrada.criadoPorUid));
-    card.appendChild(tagRow);
 
     card.appendChild(el("div", "event-title", entrada.titulo));
     if (entrada.subtitulo) card.appendChild(el("div", "event-meta", entrada.subtitulo));

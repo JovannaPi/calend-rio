@@ -95,13 +95,13 @@ function renderLivro(livro) {
     content.appendChild(header);
 
     const valores = {};
-    const form = el("div");
+    const form = el("div", "panel-card premio-form");
 
     CATEGORIAS.forEach(({ key, label, placeholder }) => {
-      const card = el("div", "panel-card");
+      const card = el("div", "premio-campo");
       card.appendChild(el("label", null, label));
       const textarea = document.createElement("textarea");
-      textarea.rows = 2;
+      textarea.rows = 1;
       textarea.placeholder = placeholder;
       textarea.value = premiacao[key]?.[me.uid] || "";
       valores[key] = textarea;
