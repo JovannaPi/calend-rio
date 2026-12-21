@@ -16,7 +16,6 @@ import "./js/features/secreto.js";
 import "./js/features/memorias.js";
 import "./js/features/estatisticas.js";
 import "./js/features/premiacoes.js";
-import "./js/features/relatorios.js";
 import "./js/features/config.js";
 import "./js/features/datas-especiais.js";
 import "./js/features/sino.js";

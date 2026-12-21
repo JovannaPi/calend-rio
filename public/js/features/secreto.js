@@ -30,7 +30,10 @@ let livroAtualId = null;
 function livroAtual() {
   const me = getCurrentUser();
   const id = config.livroAtualPorUid?.[me.uid];
-  return livros.find((l) => l.id === id) || null;
+  // Só vale livro que está sendo lido de verdade: o "livro atual" gravado de
+  // antes pode apontar para um livro já concluído/largado.
+  const apontado = livros.find((l) => l.id === id && l.status === "lendo");
+  return apontado || livros.find((l) => l.status === "lendo" && l.leitorAtualUid === me.uid) || null;
 }
 
 function isRevelado(entradas) {
