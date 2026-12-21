@@ -124,9 +124,7 @@
       <button class="main-tab-btn active" data-group="agenda">Agenda e Início</button>
       <button class="main-tab-btn" data-group="livro">Livro do Mês</button>
       <button class="main-tab-btn" data-group="historico">Nosso Histórico</button>
-      <button class="main-tab-btn" data-group="pessoal">Rolês e Filmes</button>
-      <button class="main-tab-btn" data-group="progresso">Progresso e Metas</button>
-      <button class="main-tab-btn" data-group="comunidade">Social e Ajustes</button>
+      <button class="main-tab-btn" data-group="comunidade">Ajustes</button>
     </nav>
 
     <!-- Nível 2: Sub-abas (Ocultam ou exibem dependendo do grupo selecionado) -->
@@ -152,19 +150,7 @@
         <button class="tab-btn" data-tab="relatorios">Relatórios</button>
       </nav>
 
-      <nav id="sub-pessoal" class="sub-tabs hidden" role="tablist">
-        <button class="tab-btn" data-tab="roles">Rolês</button>
-        <button class="tab-btn" data-tab="album-roles">Álbum</button>
-        <button class="tab-btn" data-tab="filmes">Filmes/Séries</button>
-      </nav>
-
-      <nav id="sub-progresso" class="sub-tabs hidden" role="tablist">
-        <button class="tab-btn" data-tab="metas">Metas</button>
-        <button class="tab-btn" data-tab="desejos">Lista de desejos</button>
-      </nav>
-
       <nav id="sub-comunidade" class="sub-tabs hidden" role="tablist">
-        <button class="tab-btn" data-tab="chat">Chat</button>
         <button class="tab-btn" data-tab="config">Configurações</button>
       </nav>
 
@@ -217,21 +203,13 @@
             <h2>Próximos eventos</h2>
             <div id="overviewEvents"></div>
           </div>
-          <div class="panel-card">
-            <h2>Últimas notificações</h2>
-            <div id="overviewNotifications"></div>
-          </div>
-          <div class="panel-card">
-            <h2>Próximos rolês</h2>
-            <div id="overviewRoles"></div>
-          </div>
         </div>
       </section>
 
       <section id="tab-timeline" class="tab-panel single-col">
         <div class="panel-card">
           <h2>Nossa timeline</h2>
-          <p class="empty-hint">Tudo que vocês já viveram juntas — rolês, livros terminados e datas especiais — numa linha do tempo só.</p>
+          <p class="empty-hint">Tudo que vocês já viveram juntas — livros terminados e datas especiais — numa linha do tempo só.</p>
         </div>
         <div id="timelineList"></div>
       </section>
@@ -249,6 +227,11 @@
           <p class="empty-hint">Sorteie uma leitura entre os livros planejados.</p>
           <button id="rouletteBtn" type="button" class="primary-btn full-width">Girar roleta</button>
           <div id="rouletteResult" class="roulette-result"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Placar da leitura</h2>
+          <div id="placarLeitura" class="placar"></div>
         </div>
 
         <div class="panel-card">
@@ -299,36 +282,6 @@
         <div id="premiacaoContent"></div>
       </section>
 
-      <section id="tab-filmes" class="tab-panel grid-container">
-        <div class="panel-card full-width-card">
-          <h2>Buscar filme ou série</h2>
-          <div class="inline-form">
-            <input type="text" id="movieOnlineSearch" placeholder="Nome do filme ou série...">
-            <button type="button" id="movieOnlineSearchBtn" class="primary-btn">Buscar</button>
-          </div>
-          <div id="movieOnlineResults"></div>
-        </div>
-
-        <div class="panel-card">
-          <h2>Adicionar filme/série</h2>
-          <form id="movieForm" class="stacked-form">
-            <input type="hidden" id="movieCapaUrl">
-            <input type="hidden" id="movieSinopse">
-            <input type="hidden" id="movieAno">
-            <input type="text" id="movieTitle" placeholder="Título" required>
-            <select id="movieType">
-              <option value="filme">Filme</option>
-              <option value="serie">Série</option>
-            </select>
-            <button type="submit" class="primary-btn">Adicionar</button>
-          </form>
-        </div>
-        <div class="panel-card">
-          <h2>Lista de Assistidos / Desejos</h2>
-          <div id="moviesList"></div>
-        </div>
-      </section>
-
       <section id="tab-relatorios" class="tab-panel single-col">
         <div class="panel-card">
           <h2>Novo relatório</h2>
@@ -347,86 +300,12 @@
       <!-- =========================================================
            GRUPO: ROLÊS
            ========================================================= -->
-      <section id="tab-roles" class="tab-panel single-col">
-        <div class="panel-card">
-          <h2>Planejados</h2>
-          <div id="rolesPlannedList" class="book-grid"></div>
-        </div>
-
-        <div class="panel-card">
-          <h2>Banco de ideias</h2>
-          <p class="empty-hint">Rolês sem data marcada ainda.</p>
-          <div id="rolesIdeiasList" class="book-grid"></div>
-        </div>
-
-        <div class="panel-card roulette-card">
-          <h2>Sorteio</h2>
-          <p class="empty-hint">Sorteie um rolê entre as ideias do banco.</p>
-          <button id="roleRouletteBtn" type="button" class="primary-btn full-width">Sortear um rolê</button>
-          <div id="roleRouletteResult" class="roulette-result"></div>
-        </div>
-
-        <button id="openRoleFormBtn" type="button" class="add-book-btn">+ Adicionar rolê</button>
-      </section>
-
-      <section id="tab-album-roles" class="tab-panel single-col">
-        <div class="panel-card">
-          <h2>Álbum de rolês</h2>
-          <p class="empty-hint">Cada rolê que a gente já fez, com fotos, nota e a história por trás.</p>
-        </div>
-        <div id="rolesRankingList" class="album-grid"></div>
-      </section>
-
       <!-- =========================================================
            GRUPO: PROGRESSO E METAS
            ========================================================= -->
-      <section id="tab-metas" class="tab-panel grid-container">
-        <div class="panel-card">
-          <h2>Nova meta financeira</h2>
-          <form id="goalForm" class="inline-form">
-            <input type="text" id="goalName" placeholder="Ex: Viagem, Comprar livro" required>
-            <input type="number" id="goalTarget" placeholder="Valor alvo (R$)" min="1" step="0.01" required>
-            <button type="submit" class="primary-btn">Criar meta</button>
-          </form>
-        </div>
-        <div class="panel-card">
-          <h2>Acompanhamento de Metas</h2>
-          <div id="goalsList"></div>
-        </div>
-      </section>
-
-      <section id="tab-desejos" class="tab-panel grid-container">
-        <div class="panel-card">
-          <h2>Adicionar desejo</h2>
-          <form id="desejoForm" class="stacked-form">
-            <input type="text" id="desejoTitulo" placeholder="O que você quer?" required>
-            <div class="inline-form">
-              <input type="url" id="desejoLink" placeholder="Link (opcional)">
-              <input type="number" id="desejoPreco" placeholder="Preço aprox. (R$)" min="0" step="0.01">
-            </div>
-            <textarea id="desejoNotas" rows="2" placeholder="Tamanho, cor, qualquer detalhe..."></textarea>
-            <button type="submit" class="primary-btn">Adicionar à lista</button>
-          </form>
-        </div>
-        <div class="panel-card">
-          <h2>Lista de desejos</h2>
-          <div id="desejosList"></div>
-        </div>
-      </section>
-
       <!-- =========================================================
            GRUPO: SOCIAL E AJUSTES
            ========================================================= -->
-      <section id="tab-chat" class="tab-panel single-col">
-        <div class="panel-card chat-card">
-          <div id="chatMessages" class="chat-messages"></div>
-          <form id="chatForm" class="chat-form">
-            <input type="text" id="chatInput" placeholder="Escreva uma mensagem..." maxlength="500" required>
-            <button type="submit" class="primary-btn">Enviar</button>
-          </form>
-        </div>
-      </section>
-
       <section id="tab-config" class="tab-panel single-col">
         <div id="configContent"></div>
 
@@ -444,17 +323,6 @@
           <div id="datasEspeciaisList"></div>
         </div>
 
-        <div class="panel-card">
-          <h2>Nova notificação</h2>
-          <form id="notifForm" class="inline-form">
-            <input type="text" id="notifText" placeholder="Aviso..." required>
-            <button type="submit" class="primary-btn">Publicar</button>
-          </form>
-        </div>
-        <div class="panel-card">
-          <h2>Avisos</h2>
-          <div id="notificationsList"></div>
-        </div>
       </section>
 
     </main>
@@ -578,33 +446,6 @@
 
   <div id="photoViewerModal" class="modal hidden" role="dialog" aria-modal="true">
     <img id="photoViewerImg" src="" alt="Foto ampliada" class="photo-viewer-img">
-  </div>
-
-  <div id="roleFormModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-content">
-      <button id="closeRoleForm" class="close-btn" aria-label="Fechar">×</button>
-      <h2 id="roleFormTitle">Marcar rolê</h2>
-      <form id="roleForm" class="stacked-form">
-        <input type="hidden" id="roleId">
-        <input type="text" id="roleTitle" placeholder="O que vamos fazer?" required>
-        <div class="inline-form">
-          <input type="date" id="roleDate">
-          <input type="text" id="roleLocal" placeholder="Local">
-        </div>
-        <div class="inline-form">
-          <input type="url" id="roleMapaUrl" placeholder="Link do mapa (opcional)">
-          <input type="url" id="roleFotoUrl" placeholder="Link de uma foto (opcional)">
-        </div>
-        <button type="button" id="roleFotoUploadBtn" class="status-chip">Ou enviar uma foto do dispositivo</button>
-        <input type="file" id="roleFotoUploadInput" accept="image/*" class="hidden">
-        <textarea id="roleNotas" rows="2" placeholder="Notas..."></textarea>
-        <label class="chip"><input type="checkbox" id="roleIsIdeia"><span>É só uma ideia (sem data ainda, pra sortear depois)</span></label>
-        <div class="form-actions">
-          <button type="button" id="roleCancelEditBtn" class="danger-btn hidden">Cancelar edição</button>
-          <button type="submit" id="roleSubmitBtn" class="primary-btn">Adicionar</button>
-        </div>
-      </form>
-    </div>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>

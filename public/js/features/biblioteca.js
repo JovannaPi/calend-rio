@@ -5,10 +5,14 @@ import {
   atualizarLivro,
   excluirLivro,
   listenCapitulos,
+  listenUsuarios,
+  salvarEventoPrazo,
+  removerEventoPrazo,
   updateConfig,
   registrarAtividade,
 } from "../core/db.js";
-import { girarRoleta } from "../core/util.js";
+import { girarRoleta, corPessoa } from "../core/util.js";
+import { ritmoDeLeitura, frasePrazo } from "../core/ritmo.js";
 
 const STATUS_LABELS = {
   planejado: "Planejado",
@@ -177,6 +181,65 @@ async function recomecar(livro) {
   fecharDetalhe();
 }
 
+const hojeIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+function capitulosFeitos(capitulos, uid) {
+  return capitulos.filter((c) => {
+    const e = c.entradas?.[uid];
+    return e && (e.teoriaEnviada || e.impressao || e.frase || (e.emocoes && e.emocoes.length));
+  }).length;
+}
+
+function ritmoDoLivro(livro, concluidos) {
+  const uid = livro.leitorAtualUid;
+  return ritmoDeLeitura({
+    concluidos,
+    total: livro.totalCapitulos,
+    dataInicio: livro.leituras?.[uid]?.dataInicio,
+    hoje: hojeIso(),
+    prazo: livro.prazo,
+  });
+}
+
+// Campo "Terminar até": guarda o prazo no livro e cria/atualiza o evento na agenda.
+function editorPrazo(livro) {
+  const wrap = document.createElement("div");
+  wrap.className = "prazo-editor";
+  const label = document.createElement("label");
+  label.textContent = "Terminar até";
+  const input = document.createElement("input");
+  input.type = "date";
+  input.value = livro.prazo || "";
+  label.appendChild(input);
+  wrap.appendChild(label);
+  const salvar = addActionBtn(wrap, livro.prazo ? "Atualizar prazo" : "Definir prazo", async () => {
+    if (!input.value) return;
+    const eventoId = await salvarEventoPrazo(livro, input.value, livro.prazoEventoId);
+    await atualizarLivro(livro.id, { prazo: input.value, prazoEventoId: eventoId });
+    showToastSeExiste("Prazo salvo e marcado na agenda.");
+  });
+  salvar.type = "button";
+  if (livro.prazo) {
+    const tirar = addActionBtn(wrap, "Tirar prazo", async () => {
+      await removerEventoPrazo(livro.prazoEventoId);
+      await atualizarLivro(livro.id, { prazo: null, prazoEventoId: null });
+    }, true);
+    tirar.type = "button";
+  }
+  return wrap;
+}
+
+function showToastSeExiste(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 2500);
+}
+
 function progressoCapitulos(livro, container) {
   if (!livro.totalCapitulos || !livro.leitorAtualUid) return;
   const box = document.createElement("div");
@@ -186,10 +249,7 @@ function progressoCapitulos(livro, container) {
 
   const unsub = listenCapitulos(livro.id, (capitulos) => {
     const uid = livro.leitorAtualUid;
-    const concluidos = capitulos.filter((c) => {
-      const e = c.entradas?.[uid];
-      return e && (e.teoriaEnviada || e.impressao || e.frase || (e.emocoes && e.emocoes.length));
-    }).length;
+    const concluidos = capitulosFeitos(capitulos, uid);
     const pct = Math.round((concluidos / livro.totalCapitulos) * 100);
     box.innerHTML = "";
     const label = document.createElement("div");
@@ -203,9 +263,68 @@ function progressoCapitulos(livro, container) {
     inner.style.width = `${pct}%`;
     outer.appendChild(inner);
     box.appendChild(outer);
+    const frase = frasePrazo(ritmoDoLivro(livro, concluidos));
+    if (frase) box.appendChild(Object.assign(document.createElement("div"), { className: "event-meta ritmo-frase", textContent: frase }));
   });
   container._unsub = container._unsub || [];
   container._unsub.push(unsub);
+  if (livro.leitorAtualUid === getCurrentUser()?.uid) container.appendChild(editorPrazo(livro));
+}
+
+// ── Placar: o livro de cada uma, lado a lado ───────────────────────────────
+const placarEl = document.getElementById("placarLeitura");
+let usuarios = [];
+let capsPorLivro = {};
+let placarUnsubs = {};
+
+function atualizarPlacar() {
+  if (!placarEl) return;
+  const doUsuario = (uid) => livros.find((l) => l.status === "lendo" && l.leitorAtualUid === uid);
+  const alvos = usuarios.map((u) => doUsuario(u.uid)).filter((l) => l && l.totalCapitulos);
+  const ids = new Set(alvos.map((l) => l.id));
+  Object.keys(placarUnsubs).forEach((id) => { if (!ids.has(id)) { placarUnsubs[id](); delete placarUnsubs[id]; delete capsPorLivro[id]; } });
+  alvos.forEach((l) => {
+    if (placarUnsubs[l.id]) return;
+    placarUnsubs[l.id] = listenCapitulos(l.id, (caps) => {
+      capsPorLivro[l.id] = capitulosFeitos(caps, l.leitorAtualUid);
+      desenharPlacar();
+    });
+  });
+  desenharPlacar();
+}
+
+function desenharPlacar() {
+  placarEl.innerHTML = "";
+  if (usuarios.length === 0) return;
+  usuarios.forEach((u) => {
+    const livro = livros.find((l) => l.status === "lendo" && l.leitorAtualUid === u.uid);
+    const linha = document.createElement("div");
+    linha.className = "placar-linha";
+    const nome = document.createElement("div");
+    nome.className = "event-title";
+    nome.style.color = corPessoa(u.uid);
+    nome.textContent = nomeCurto(u.name);
+    linha.appendChild(nome);
+    if (!livro) {
+      linha.appendChild(Object.assign(document.createElement("div"), { className: "event-meta", textContent: "Sem livro em andamento." }));
+    } else {
+      const feitos = capsPorLivro[livro.id] ?? 0;
+      const total = livro.totalCapitulos || 0;
+      linha.appendChild(Object.assign(document.createElement("div"), { className: "event-meta", textContent: total ? `${livro.titulo} · ${feitos} de ${total} capítulos` : `${livro.titulo} (sem nº de capítulos)` }));
+      if (total) {
+        const outer = document.createElement("div");
+        outer.className = "progress-outer";
+        const inner = document.createElement("div");
+        inner.className = "progress-inner";
+        inner.style.width = `${Math.min(100, Math.round((feitos / total) * 100))}%`;
+        outer.appendChild(inner);
+        linha.appendChild(outer);
+        const frase = frasePrazo(ritmoDeLeitura({ concluidos: feitos, total, dataInicio: livro.leituras?.[u.uid]?.dataInicio, hoje: hojeIso(), prazo: livro.prazo }));
+        if (frase) linha.appendChild(Object.assign(document.createElement("div"), { className: "event-meta ritmo-frase", textContent: frase }));
+      }
+    }
+    placarEl.appendChild(linha);
+  });
 }
 
 function renderSection(containerId, lista, buildActions) {
@@ -229,6 +348,7 @@ function renderSection(containerId, lista, buildActions) {
 function render() {
   const me = getCurrentUser();
   const filtrados = filtrar(livros);
+  atualizarPlacar();
 
   const lendo = filtrados.filter((l) => l.status === "lendo");
   const trocar = filtrados.filter((l) => l.status === "trocar");
@@ -616,6 +736,10 @@ rouletteBtn.addEventListener("click", rodarRoleta);
 onAuth((user) => {
   if (!user || started) return;
   started = true;
+  listenUsuarios((u) => {
+    usuarios = u;
+    atualizarPlacar();
+  });
   listenLivros((lista) => {
     livros = lista;
     render();
