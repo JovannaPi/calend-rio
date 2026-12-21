@@ -5,7 +5,7 @@ import {
   listenCapitulo,
   salvarCapitulo,
   registrarAtividade,
-  listarComentarios,
+  listenComentarios,
   enviarComentario,
 } from "../core/db.js";
 import { capituloLembrado, lembrarCapitulo, el, rascunho, barraEscritaRapida } from "../core/util.js";
@@ -23,6 +23,7 @@ let config = {};
 let livros = [];
 let capNum = 1;
 let unsubCap = null;
+let unsubDiscussao = null;
 let started = false;
 let livroAtualId = null;
 
@@ -100,6 +101,7 @@ function renderCapitulo(livro) {
   const body = document.getElementById("secretoBody");
   if (!body) return;
   if (unsubCap) unsubCap();
+  if (unsubDiscussao) { unsubDiscussao(); unsubDiscussao = null; }
 
   // Ignora a confirmação instantânea (hasPendingWrites) da própria escrita.
   // Como diário e secreto escrevem no mesmo documento (capitulos/{num}), uma
@@ -159,9 +161,7 @@ function renderCapitulo(livro) {
         btn.disabled = true;
         try {
           await salvarCapitulo(livro.id, capNum, {
-            [`entradas.${me.uid}.teoria`]: textarea.value.trim(),
-            [`entradas.${me.uid}.teoriaEnviada`]: true,
-            [`entradas.${me.uid}.name`]: me.name,
+            entradas: { [me.uid]: { teoria: textarea.value.trim(), teoriaEnviada: true, name: me.name } },
           });
           await registrarAtividade({
             tipo: "secreto",
@@ -184,7 +184,7 @@ function renderCapitulo(livro) {
   });
 }
 
-async function renderDiscussao(livro, container) {
+function renderDiscussao(livro, container) {
   const me = getCurrentUser();
   const box = el("div", "panel-card");
   box.appendChild(el("h2", null, "Discussão"));
@@ -204,8 +204,9 @@ async function renderDiscussao(livro, container) {
   box.appendChild(form);
   container.appendChild(box);
 
-  async function carregar() {
-    const comentarios = await listarComentarios(livro.id, capNum);
+  // ao vivo: o que a outra pessoa escrever aparece sem precisar reabrir a aba
+  if (unsubDiscussao) unsubDiscussao();
+  unsubDiscussao = listenComentarios(livro.id, capNum, (comentarios) => {
     messagesEl.innerHTML = "";
     comentarios.forEach((c) => {
       const bubble = el("div", "chat-bubble" + (c.uid === me.uid ? " mine" : ""));
@@ -214,8 +215,7 @@ async function renderDiscussao(livro, container) {
       messagesEl.appendChild(bubble);
     });
     messagesEl.scrollTop = messagesEl.scrollHeight;
-  }
-  await carregar();
+  });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -223,7 +223,6 @@ async function renderDiscussao(livro, container) {
     if (!text) return;
     input.value = "";
     await enviarComentario(livro.id, capNum, { text, uid: me.uid, name: me.name });
-    carregar();
   });
 }
 

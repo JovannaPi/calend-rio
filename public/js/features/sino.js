@@ -10,7 +10,7 @@ const LABELS = {
   diario: "escreveu no diário",
   secreto: "enviou uma teoria secreta",
   carta: "selou uma carta para o futuro",
-  troca: "começou a ler o livro que você passou",
+  troca: "começou a ler um livro",
   nota: "terminou um livro e deu a nota final",
 };
 

@@ -16,30 +16,74 @@ let unsubPremiacao = null;
 let started = false;
 let livroAtualId = null;
 
-function livroAtual() {
+// Livros sobre os quais dá para dar premiações: o que estou lendo agora e os que já li
+// (as premiações fazem mais sentido depois de terminar, quando o "livro atual" já foi limpo).
+function livrosParaPremiar() {
   const me = getCurrentUser();
-  const id = config.livroAtualPorUid?.[me.uid];
-  return livros.find((l) => l.id === id) || null;
+  const atualId = config.livroAtualPorUid?.[me.uid];
+  const fim = (l) => l.leituras?.[me.uid]?.dataFim || "";
+  return livros
+    .filter((l) => l.id === atualId || (l.leituras?.[me.uid]?.dataInicio && ["lendo", "trocar", "concluido"].includes(l.status)))
+    .sort((a, b) => (b.id === atualId) - (a.id === atualId) || fim(b).localeCompare(fim(a)));
 }
 
-// Mesma trava do diário/secreto: só reconstrói quando o livro muda de
-// verdade (não a cada mudança alheia em config/livros) e ignora o eco
-// instantâneo da própria escrita — senão apaga o que a pessoa está
-// digitando e troca o botão "Salvar" assim que ela clica nele.
-function render() {
-  const me = getCurrentUser();
-  const livro = livroAtual();
+let escolhidoId = null;
+let chaveLista = null;
+const seletorEl = el("div");
+const corpoEl = el("div");
 
-  if (!livro) {
+function render() {
+  const lista = livrosParaPremiar();
+
+
+  if (lista.length === 0) {
     livroAtualId = null;
+    chaveLista = null;
     content.innerHTML = "";
-    content.appendChild(el("p", "empty-hint", "Nenhum livro em leitura."));
+    content.appendChild(el("p", "empty-hint", "Nenhum livro lido ou em leitura ainda."));
     return;
   }
+  if (!lista.some((l) => l.id === escolhidoId)) escolhidoId = lista[0].id;
+  if (content.firstChild !== seletorEl) {
+    content.innerHTML = "";
+    content.appendChild(seletorEl);
+    content.appendChild(corpoEl);
+  }
+  const chaveSeletor = lista.map((l) => `${l.id}:${l.titulo}`).join("|");
+  if (chaveSeletor !== chaveLista) {
+    chaveLista = chaveSeletor;
+    seletorEl.innerHTML = "";
+    const card = el("div", "panel-card");
+    card.appendChild(el("label", null, "Livro"));
+    const select = document.createElement("select");
+    lista.forEach((l) => {
+      const o = document.createElement("option");
+      o.value = l.id;
+      o.textContent = l.titulo;
+      select.appendChild(o);
+    });
+    select.value = escolhidoId;
+    select.addEventListener("change", () => {
+      escolhidoId = select.value;
+      livroAtualId = null;
+      render();
+    });
+    card.appendChild(select);
+    seletorEl.appendChild(card);
+  }
 
+  renderLivro(lista.find((l) => l.id === escolhidoId));
+}
+
+// Só reconstrói quando o livro escolhido muda de verdade (não a cada mudança alheia
+// em config/livros) e ignora o eco instantâneo da própria escrita — senão apaga o que
+// a pessoa está digitando e troca o botão "Salvar" assim que ela clica nele.
+function renderLivro(livro) {
+  const me = getCurrentUser();
   if (livro.id === livroAtualId) return;
   livroAtualId = livro.id;
-  content.innerHTML = "";
+  corpoEl.innerHTML = "";
+  const content = corpoEl;
 
   if (unsubPremiacao) unsubPremiacao();
   unsubPremiacao = listenPremiacao(livro.id, (premiacao, pendente) => {
@@ -82,9 +126,10 @@ function render() {
     saveBtn.addEventListener("click", async () => {
       saveBtn.disabled = true;
       try {
+        // grava só a MINHA resposta de cada categoria (o merge preserva a da outra pessoa)
         const data = {};
         CATEGORIAS.forEach(({ key }) => {
-          data[key] = { ...(premiacao[key] || {}), [me.uid]: valores[key].value };
+          data[key] = { [me.uid]: valores[key].value };
         });
         await salvarPremiacao(livro.id, data);
         saveBtn.textContent = "✓ Salvo!";

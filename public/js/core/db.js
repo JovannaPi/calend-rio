@@ -15,6 +15,29 @@ import {
   limit,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+// ── Dados gravados com o defeito antigo ──────────────────────────────────
+// Antes, o diário/secreto/"livro atual" gravavam com chaves como "entradas.UID.impressao"
+// usando setDoc+merge, que cria um campo com PONTO NO NOME (em vez de entradas → UID → impressao).
+// Estas funções leem os dois formatos, então nada que já foi salvo se perde.
+function paraAninhado(data, raiz) {
+  const r = { ...(data || {}) };
+  const alvo = { ...(r[raiz] || {}) };
+  for (const [k, v] of Object.entries(data || {})) {
+    if (!k.startsWith(raiz + ".")) continue;
+    const [, uid, ...campo] = k.split(".");
+    if (!uid) { delete r[k]; continue; }
+    if (campo.length === 0) { if (!(uid in (r[raiz] || {}))) alvo[uid] = v; delete r[k]; continue; }
+    const f = campo.join(".");
+    // o formato novo (aninhado) é sempre mais recente que o antigo
+    if (!(r[raiz] && r[raiz][uid] && f in r[raiz][uid])) alvo[uid] = { ...(alvo[uid] || {}), [f]: v };
+    delete r[k];
+  }
+  r[raiz] = alvo;
+  return r;
+}
+export const normalizarCapitulo = (d) => paraAninhado(d, "entradas");
+export const normalizarConfig = (d) => paraAninhado(d, "livroAtualPorUid");
+
 // ── Usuários cadastrados (pra telas de importação/atribuição) ───────────
 export async function listarUsuarios() {
   const snap = await getDocs(collection(db, "users"));
@@ -29,7 +52,7 @@ export function listenUsuarios(cb) {
 export const configRef = () => doc(db, "config", "app");
 
 export function listenConfig(cb) {
-  return onSnapshot(configRef(), (snap) => cb(snap.exists() ? snap.data() : {}));
+  return onSnapshot(configRef(), (snap) => cb(snap.exists() ? normalizarConfig(snap.data()) : {}));
 }
 
 export async function updateConfig(data) {
@@ -86,13 +109,13 @@ export const capitulosCol = (livroId) => collection(db, "livros", livroId, "capi
 // é outra pessoa mudando o documento.
 export function listenCapitulo(livroId, num, cb) {
   return onSnapshot(capituloRef(livroId, num), (snap) => {
-    cb(snap.exists() ? snap.data() : { numero: num, entradas: {} }, snap.metadata.hasPendingWrites);
+    cb(snap.exists() ? normalizarCapitulo(snap.data()) : { numero: num, entradas: {} }, snap.metadata.hasPendingWrites);
   });
 }
 
 export function listenCapitulos(livroId, cb) {
   const q = query(capitulosCol(livroId), orderBy("numero", "asc"));
-  return onSnapshot(q, (snap) => cb(snap.docs.map((d) => d.data())));
+  return onSnapshot(q, (snap) => cb(snap.docs.map((d) => normalizarCapitulo(d.data()))));
 }
 
 export async function salvarCapitulo(livroId, num, data) {
@@ -102,7 +125,7 @@ export async function salvarCapitulo(livroId, num, data) {
 export async function listarCapitulosUmaVez(livroId) {
   const q = query(capitulosCol(livroId), orderBy("numero", "asc"));
   const snap = await getDocs(q);
-  return snap.docs.map((d) => d.data());
+  return snap.docs.map((d) => normalizarCapitulo(d.data()));
 }
 
 // ── Comentários (discussão por capítulo) ─────────────────────────────────
@@ -113,6 +136,12 @@ export async function listarComentarios(livroId, num) {
   const q = query(comentariosCol(livroId, num), orderBy("createdAt", "asc"));
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+/** Comentários da discussão em tempo real; devolve a função para parar de ouvir. */
+export function listenComentarios(livroId, num, cb) {
+  const q = query(comentariosCol(livroId, num), orderBy("createdAt", "asc"));
+  return onSnapshot(q, (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))));
 }
 
 export async function enviarComentario(livroId, num, data) {
@@ -135,7 +164,7 @@ export async function salvarPremiacao(livroId, data) {
 // ── Frases (mural de memórias) e fotos ───────────────────────────────────
 export async function listarTodosCapitulos() {
   const snap = await getDocs(collectionGroup(db, "capitulos"));
-  return snap.docs.map((d) => ({ livroId: d.ref.parent.parent?.id, ...d.data() }));
+  return snap.docs.map((d) => ({ livroId: d.ref.parent.parent?.id, ...normalizarCapitulo(d.data()) }));
 }
 
 export const fotosMemoriaRef = (livroId) => doc(db, "memorias_fotos", livroId);
@@ -178,20 +207,4 @@ export async function salvarDataEspecial(data) {
 
 export async function excluirDataEspecial(id) {
   await deleteDoc(doc(db, "datasEspeciais", id));
-}
-
-// ── Prazo de leitura de um livro (vira um evento na agenda) ──────────────
-/** Cria ou atualiza o evento "Prazo: <livro>" e devolve o id do evento. */
-export async function salvarEventoPrazo(livro, dataIso, eventoId) {
-  const dados = { title: `Prazo: ${livro.titulo}`, type: "outro", date: dataIso, livroId: livro.id, updatedAt: Date.now() };
-  if (eventoId) {
-    await updateDoc(doc(db, "events", eventoId), dados);
-    return eventoId;
-  }
-  const ref = await addDoc(eventosCol(), { ...dados, createdAt: Date.now() });
-  return ref.id;
-}
-
-export async function removerEventoPrazo(eventoId) {
-  if (eventoId) await deleteDoc(doc(db, "events", eventoId));
 }

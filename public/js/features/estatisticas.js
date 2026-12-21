@@ -1,6 +1,6 @@
 import { onAuth } from "../core/auth.js";
 import { listenLivros, listenConfig, listenAtividades } from "../core/db.js";
-import { el } from "../core/util.js";
+import { el, hojeLocal } from "../core/util.js";
 
 const content = document.getElementById("statsContent");
 let livros = [];
@@ -12,13 +12,13 @@ function calcularSequencia(uid) {
   const dias = new Set(
     atividades
       .filter((a) => a.uid === uid && (a.tipo === "diario" || a.tipo === "secreto"))
-      .map((a) => new Date(a.createdAt).toISOString().split("T")[0])
+      .map((a) => hojeLocal(new Date(a.createdAt)))
   );
   if (dias.size === 0) return 0;
   let streak = 0;
   const cursor = new Date();
-  if (!dias.has(cursor.toISOString().split("T")[0])) cursor.setDate(cursor.getDate() - 1);
-  while (dias.has(cursor.toISOString().split("T")[0])) {
+  if (!dias.has(hojeLocal(cursor))) cursor.setDate(cursor.getDate() - 1);
+  while (dias.has(hojeLocal(cursor))) {
     streak++;
     cursor.setDate(cursor.getDate() - 1);
   }
@@ -59,7 +59,7 @@ function render() {
   const concluidosNoAno = concluidos.filter((l) => {
     const fins = Object.values(l.leituras || {}).map((x) => x.dataFim).filter(Boolean).sort();
     const fim = fins[fins.length - 1];
-    return fim && new Date(fim).getFullYear() === anoAtual;
+    return fim && Number(fim.slice(0, 4)) === anoAtual;
   }).length;
   const metaAnual = config.metaAnual || 0;
 
