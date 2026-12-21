@@ -814,7 +814,7 @@ textarea { line-height: 1.5; }
 .loading-heart {
   width: 3rem;
   height: auto;
-  color: var(--accent);
+  color: #c0504d;
   animation: heartbeat 1.1s ease-in-out infinite;
 }
 @keyframes heartbeat {
