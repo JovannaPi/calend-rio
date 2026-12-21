@@ -1495,12 +1495,7 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
   body { padding-bottom: env(safe-area-inset-bottom, 0); }
 }
 
-/* seções recolhíveis em Ajustes */
-#tab-config .panel-card > h2[role="button"] { cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
-#tab-config .panel-card > h2[role="button"]::after { content: "–"; font-family: "Nunito", sans-serif; color: var(--muted); }
-#tab-config .panel-card.recolhido > h2[role="button"]::after { content: "+"; }
-#tab-config .panel-card.recolhido > *:not(h2) { display: none; }
-#tab-config .panel-card.recolhido > h2 { margin-bottom: 0; }
+
 
 /* =========================================================
    MOVIMENTO EXTRA (suave; desligado com "reduzir movimento")
@@ -1589,3 +1584,25 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 #diarioContent .panel-card { margin: 0; }
 #diarioContent .panel-card > label { display: block; margin-bottom: .6rem; }
 #diarioContent .panel-card textarea { margin-top: .5rem; }
+
+/* =========================================================
+   AJUSTES: lista organizada (cada bloco é uma linha que abre)
+   ========================================================= */
+#tab-config.ajustes.active { display: flex !important; flex-direction: column; gap: .55rem; max-width: 640px; margin: 0 auto; }
+#configContent { display: contents; }
+.ajustes-grupo { margin: 1rem .3rem .1rem; font-family: var(--font-hand); font-size: 1.35rem; font-weight: 700; color: var(--accent); }
+.ajustes-grupo:first-child { margin-top: 0; }
+#tab-config .panel-card.ajuste { padding: 0; overflow: hidden; animation: none; }
+#tab-config .panel-card.ajuste > h2[role="button"] { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; margin: 0; padding: .85rem 2.6rem .85rem 1.1rem; position: relative; cursor: pointer; font-family: "Nunito", sans-serif; font-size: 1.02rem; font-weight: 800; }
+#tab-config .panel-card.ajuste > h2[role="button"]::before { display: none; }
+#tab-config .panel-card.ajuste > h2[role="button"]::after { content: "›"; position: absolute; right: 1.1rem; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 1.5rem; color: var(--muted); transition: transform .2s; }
+#tab-config .panel-card.ajuste.recolhido > h2[role="button"]::after { transform: translateY(-50%) rotate(0deg); }
+#tab-config .panel-card.ajuste .ajuste-sub { font-size: .82rem; font-weight: 600; color: var(--muted); }
+#tab-config .panel-card.ajuste:not(.recolhido) { border-color: var(--accent); }
+#tab-config .panel-card.ajuste:not(.recolhido) > h2[role="button"] { border-bottom: 1.5px dashed var(--line); }
+#tab-config .panel-card.ajuste.recolhido > *:not(h2) { display: none; }
+#tab-config .panel-card.ajuste:not(.recolhido) { padding: 0 1.1rem 1.1rem; }
+#tab-config .panel-card.ajuste:not(.recolhido) > h2[role="button"] { margin: 0 -1.1rem; }
+#tab-config .panel-card.ajuste input:not([type=checkbox]):not([type=color]), #tab-config .panel-card.ajuste select, #tab-config .panel-card.ajuste textarea { max-width: 100%; box-sizing: border-box; }
+#tab-config .panel-card.ajuste > h2 + * { margin-top: 1rem; }
+#tab-config .panel-card.ajuste label { display: block; margin: .8rem 0 .3rem; }
