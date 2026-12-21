@@ -1,13 +1,8 @@
-import { db } from "../core/firebase-config.js";
 import { onAuth } from "../core/auth.js";
 import { listenLivros, listenDatasEspeciais } from "../core/db.js";
 import { personTag, el } from "../core/util.js";
-import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const listEl = document.getElementById("timelineList");
-const rolesRef = collection(db, "roles");
-
-let roles = [];
 let livros = [];
 let datas = [];
 let started = false;
@@ -22,20 +17,6 @@ function dataConclusaoLivro(livro) {
 
 function montarEntradas() {
   const entradas = [];
-
-  roles
-    .filter((r) => r.status === "feito" && r.data)
-    .forEach((r) => {
-      entradas.push({
-        tipo: "role",
-        data: r.data,
-        titulo: r.titulo,
-        subtitulo: r.local || "",
-        foto: r.fotoUrl,
-        criadoPorName: r.criadoPorName,
-        criadoPorUid: r.criadoPorUid,
-      });
-    });
 
   livros
     .filter((l) => l.status === "concluido")
@@ -112,10 +93,6 @@ function render() {
 onAuth((user) => {
   if (!user || started) return;
   started = true;
-  onSnapshot(rolesRef, (snap) => {
-    roles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    render();
-  });
   listenLivros((l) => {
     livros = l;
     render();

@@ -158,27 +158,6 @@ export async function removerFotoMemoria(livroId, url) {
   await setDoc(ref, { urls: urls.filter((u) => u !== url) }, { merge: true });
 }
 
-// ── Álbum de rolês (fotos extras por rolê, além da foto de capa) ────────
-export const fotosRoleRef = (roleId) => doc(db, "roles_fotos", roleId);
-
-export function listenFotosRole(roleId, cb) {
-  return onSnapshot(fotosRoleRef(roleId), (snap) => cb(snap.exists() ? snap.data().urls || [] : []));
-}
-
-export async function adicionarFotoRole(roleId, url) {
-  const ref = fotosRoleRef(roleId);
-  const snap = await getDoc(ref);
-  const urls = snap.exists() ? snap.data().urls || [] : [];
-  await setDoc(ref, { urls: [...urls, url] }, { merge: true });
-}
-
-export async function removerFotoRole(roleId, url) {
-  const ref = fotosRoleRef(roleId);
-  const snap = await getDoc(ref);
-  const urls = snap.exists() ? snap.data().urls || [] : [];
-  await setDoc(ref, { urls: urls.filter((u) => u !== url) }, { merge: true });
-}
-
 // ── Eventos do calendário (usado pelo importador de datas em lote) ──────
 export const eventosCol = () => collection(db, "events");
 
@@ -199,4 +178,20 @@ export async function salvarDataEspecial(data) {
 
 export async function excluirDataEspecial(id) {
   await deleteDoc(doc(db, "datasEspeciais", id));
+}
+
+// ── Prazo de leitura de um livro (vira um evento na agenda) ──────────────
+/** Cria ou atualiza o evento "Prazo: <livro>" e devolve o id do evento. */
+export async function salvarEventoPrazo(livro, dataIso, eventoId) {
+  const dados = { title: `Prazo: ${livro.titulo}`, type: "outro", date: dataIso, livroId: livro.id, updatedAt: Date.now() };
+  if (eventoId) {
+    await updateDoc(doc(db, "events", eventoId), dados);
+    return eventoId;
+  }
+  const ref = await addDoc(eventosCol(), { ...dados, createdAt: Date.now() });
+  return ref.id;
+}
+
+export async function removerEventoPrazo(eventoId) {
+  if (eventoId) await deleteDoc(doc(db, "events", eventoId));
 }
