@@ -24,7 +24,6 @@ Acesse `http://localhost:3000`. Na primeira vez, crie sua conta na aba **Cadastr
 - **Estatísticas** — meta anual, hall da fama, sequência de leitura, notas médias, gêneros mais lidos, sugestões por pessoa.
 - **Premiações** — melhor personagem, cena favorita, teoria mais maluca e maior surpresa de cada livro (também reveladas só depois que as duas responderem).
 - **Memórias** — mural de frases favoritas e uma "cápsula do tempo" por livro concluído, com fotos, diário completo, premiações e as cartas seladas.
-- **Relatórios** — registro de tópicos abordados, sugestões e feedback dos encontros do clube.
 - **Datas especiais** — aniversário de namoro (repete todo ano) ou datas únicas, com contagem de dias e um selo no cabeçalho pra próxima chegando.
 - **Sino de atividades** — um sino no topo com o feed do que a outra pessoa fez no clube (diário, teoria, carta, nota).
 - **Backup** — baixa (e restaura) tudo em `.json`.
@@ -62,7 +61,6 @@ public/
       memorias.js
       estatisticas.js
       premiacoes.js
-      relatorios.js
       datas-especiais.js
       config.js
       sino.js
@@ -102,11 +100,6 @@ Cada arquivo em `features/` só conversa com o Firestore através de `js/core/db
          allow read, write: if isSignedIn();
        }
 
-       match /reports/{id} {
-         allow read: if isSignedIn();
-         allow create: if isSignedIn() && request.resource.data.authorUid == request.auth.uid;
-         allow delete: if isSignedIn() && resource.data.authorUid == request.auth.uid;
-       }
 
        match /notifications/{id} {
          allow read: if isSignedIn();
