@@ -164,7 +164,6 @@
       </nav>
 
       <nav id="sub-comunidade" class="sub-tabs hidden" role="tablist">
-        <button class="tab-btn" data-tab="chat">Chat</button>
         <button class="tab-btn" data-tab="config">Configurações</button>
       </nav>
 
@@ -216,10 +215,6 @@
           <div class="panel-card">
             <h2>Próximos eventos</h2>
             <div id="overviewEvents"></div>
-          </div>
-          <div class="panel-card">
-            <h2>Últimas notificações</h2>
-            <div id="overviewNotifications"></div>
           </div>
           <div class="panel-card">
             <h2>Próximos rolês</h2>
@@ -417,16 +412,6 @@
       <!-- =========================================================
            GRUPO: SOCIAL E AJUSTES
            ========================================================= -->
-      <section id="tab-chat" class="tab-panel single-col">
-        <div class="panel-card chat-card">
-          <div id="chatMessages" class="chat-messages"></div>
-          <form id="chatForm" class="chat-form">
-            <input type="text" id="chatInput" placeholder="Escreva uma mensagem..." maxlength="500" required>
-            <button type="submit" class="primary-btn">Enviar</button>
-          </form>
-        </div>
-      </section>
-
       <section id="tab-config" class="tab-panel single-col">
         <div id="configContent"></div>
 
@@ -444,17 +429,6 @@
           <div id="datasEspeciaisList"></div>
         </div>
 
-        <div class="panel-card">
-          <h2>Nova notificação</h2>
-          <form id="notifForm" class="inline-form">
-            <input type="text" id="notifText" placeholder="Aviso..." required>
-            <button type="submit" class="primary-btn">Publicar</button>
-          </form>
-        </div>
-        <div class="panel-card">
-          <h2>Avisos</h2>
-          <div id="notificationsList"></div>
-        </div>
       </section>
 
     </main>
