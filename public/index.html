@@ -129,9 +129,9 @@
     
     <!-- Nível 1: Grupos Principais -->
     <nav class="main-tabs" role="tablist" aria-label="Grupos Principais">
-      <button class="main-tab-btn active" data-group="agenda">Agenda e Início</button>
-      <button class="main-tab-btn" data-group="livro">Livro do Mês</button>
-      <button class="main-tab-btn" data-group="historico">Nosso Histórico</button>
+      <button class="main-tab-btn active" data-group="agenda">Agenda</button>
+      <button class="main-tab-btn" data-group="livro">Livro</button>
+      <button class="main-tab-btn" data-group="historico">Histórico</button>
       <button class="main-tab-btn" data-group="comunidade">Ajustes</button>
     </nav>
 
@@ -225,6 +225,13 @@
            GRUPO: MÍDIA E CLUBE — tudo que era do Clube do Livro
            ========================================================= -->
       <section id="tab-biblioteca" class="tab-panel single-col">
+        <div id="bibliotecaHero" class="hero-livro"></div>
+
+        <div class="panel-card">
+          <h2>Placar da leitura</h2>
+          <div id="placarLeitura" class="placar"></div>
+        </div>
+
         <div class="panel-card">
           <input type="text" id="bookSearch" class="search-input" placeholder="Buscar no clube por título ou autor...">
         </div>
@@ -234,11 +241,6 @@
           <p class="empty-hint">Sorteie uma leitura entre os livros planejados.</p>
           <button id="rouletteBtn" type="button" class="primary-btn full-width">Girar roleta</button>
           <div id="rouletteResult" class="roulette-result"></div>
-        </div>
-
-        <div class="panel-card">
-          <h2>Placar da leitura</h2>
-          <div id="placarLeitura" class="placar"></div>
         </div>
 
         <div class="panel-card">

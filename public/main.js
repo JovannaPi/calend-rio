@@ -21,6 +21,7 @@ import "./js/features/datas-especiais.js";
 import "./js/features/sino.js";
 import "./js/features/fundo-frases.js";
 import "./js/features/instalar.js";
+import "./js/features/recolher.js";
 
 // =========================================================
 // CONTROLE DE NAVEGAÇÃO EM DUAS CAMADAS (PRINCIPAL E SUB-ABAS)
@@ -29,6 +30,8 @@ import "./js/features/instalar.js";
 const mainTabBtns = document.querySelectorAll('.main-tab-btn');
 const subTabsContainers = document.querySelectorAll('.sub-tabs-container .sub-tabs');
 const subTabBtns = document.querySelectorAll('.sub-tabs .tab-btn');
+// grupo com uma única aba não precisa de barra de subabas
+document.querySelectorAll('.sub-tabs').forEach(n => { if (n.querySelectorAll('.tab-btn').length < 2) n.classList.add('sub-unica'); });
 const tabPanels = document.querySelectorAll('.tab-panel');
 
 // Lembra a última aba visitada (sobrevive a um F5)

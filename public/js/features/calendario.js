@@ -123,6 +123,7 @@ function renderCalendar() {
       dot.style.color = corEvento;
       dot.style.background = `color-mix(in srgb, ${corEvento} 16%, white)`;
       dot.textContent = ev.title;
+      dot.title = ev.title;
       cell.appendChild(dot);
     });
     if (dayEvents.length > 2) {

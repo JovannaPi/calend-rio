@@ -284,6 +284,67 @@ function desenharPlacar() {
     }
     placarEl.appendChild(linha);
   });
+  desenharHero();
+}
+
+// ── Destaque: o livro que estou lendo agora, grande, como no Início da estante ──
+const heroEl = document.getElementById("bibliotecaHero");
+function irParaAba(tab) { document.querySelector(`.sub-tabs .tab-btn[data-tab="${tab}"]`)?.click(); }
+
+function desenharHero() {
+  if (!heroEl) return;
+  const me = getCurrentUser();
+  const livro = livros.find((l) => l.status === "lendo" && l.leitorAtualUid === me?.uid)
+    || livros.find((l) => l.status === "lendo");
+  heroEl.innerHTML = "";
+  if (!livro) {
+    heroEl.className = "hero-livro hero-vazio";
+    heroEl.appendChild(Object.assign(document.createElement("p"), { className: "empty-hint", textContent: "Nenhum livro em leitura. Escolha um dos planejados abaixo, ou gire a roleta." }));
+    return;
+  }
+  heroEl.className = "hero-livro";
+  const minha = livro.leitorAtualUid === me?.uid;
+  const feitos = capsPorLivro[livro.id] ?? 0;
+  const total = livro.totalCapitulos || 0;
+
+  const capa = document.createElement("div");
+  capa.className = "hero-capa";
+  if (livro.capaUrl) {
+    const img = document.createElement("img");
+    img.src = livro.capaUrl; img.alt = `Capa de ${livro.titulo}`; img.loading = "lazy";
+    capa.appendChild(img);
+  } else {
+    capa.classList.add("sem-capa");
+    capa.appendChild(Object.assign(document.createElement("span"), { textContent: livro.titulo }));
+  }
+  heroEl.appendChild(capa);
+
+  const texto = document.createElement("div");
+  texto.className = "hero-texto";
+  const nomeLeitor = nomeCurto(livro.leituras?.[livro.leitorAtualUid]?.name);
+  texto.appendChild(Object.assign(document.createElement("div"), { className: "hero-olho", textContent: minha ? "Lendo agora" : `${nomeLeitor || "Ela"} está lendo` }));
+  texto.appendChild(Object.assign(document.createElement("h2"), { className: "hero-titulo", textContent: livro.titulo }));
+  if (livro.autor) texto.appendChild(Object.assign(document.createElement("div"), { className: "event-meta", textContent: livro.autor }));
+  if (total) {
+    texto.appendChild(Object.assign(document.createElement("div"), { className: "event-meta", textContent: `${feitos} de ${total} capítulos` }));
+    const outer = document.createElement("div"); outer.className = "progress-outer";
+    const inner = document.createElement("div"); inner.className = "progress-inner";
+    inner.style.width = `${Math.min(100, Math.round((feitos / total) * 100))}%`;
+    outer.appendChild(inner); texto.appendChild(outer);
+    const frase = frasePrevisao(ritmoDeLeitura({ concluidos: feitos, total, dataInicio: livro.leituras?.[livro.leitorAtualUid]?.dataInicio, hoje: hojeIso() }));
+    if (frase) texto.appendChild(Object.assign(document.createElement("div"), { className: "event-meta ritmo-frase", textContent: frase }));
+  }
+  if (minha) {
+    const acoes = document.createElement("div");
+    acoes.className = "hero-acoes";
+    const diario = Object.assign(document.createElement("button"), { type: "button", className: "primary-btn", textContent: "Escrever no diário" });
+    diario.addEventListener("click", () => irParaAba("diario"));
+    const secreto = Object.assign(document.createElement("button"), { type: "button", className: "status-chip", textContent: "Ver o secreto" });
+    secreto.addEventListener("click", () => irParaAba("secreto"));
+    acoes.append(diario, secreto);
+    texto.appendChild(acoes);
+  }
+  heroEl.appendChild(texto);
 }
 
 function renderSection(containerId, lista, buildActions) {
@@ -308,6 +369,7 @@ function render() {
   const me = getCurrentUser();
   const filtrados = filtrar(livros);
   atualizarPlacar();
+  desenharHero();
 
   const lendo = filtrados.filter((l) => l.status === "lendo");
   const trocar = filtrados.filter((l) => l.status === "trocar");
