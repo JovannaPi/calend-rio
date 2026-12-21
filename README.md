@@ -1,6 +1,6 @@
 # Calend.rio
 
-Um painel de casal/clube completo: calendário de provas/atividades (com eventos recorrentes), uma timeline com tudo que vocês já viveram juntas, uma biblioteca de leitura compartilhada (com diário por capítulo, teorias secretas reveladas quando as duas pessoas enviarem, discussão liberada após a revelação, estatísticas, premiações e uma página de memórias por livro concluído), chat, filmes/séries, rolês com álbum de fotos e um banco de ideias pra sortear, lista de desejos, metas financeiras, relatórios, datas especiais com contagem regressiva e notificações. Cada pessoa entra com sua própria conta, escolhe seu nome/foto/cor de perfil — suas anotações pessoais (diário, teorias, cartas) ficam separadas até o momento certo de revelar; o que é pra compartilhar (calendário, chat, avisos) todo mundo vê.
+Um painel de casal/clube: calendário de provas/atividades (com eventos recorrentes), uma timeline com tudo que vocês já viveram juntas e uma biblioteca de leitura compartilhada (com diário por capítulo, teorias secretas reveladas quando as duas pessoas enviarem, discussão liberada após a revelação, estatísticas, premiações e uma página de memórias por livro concluído), relatórios dos encontros e datas especiais com contagem regressiva. Cada pessoa entra com sua própria conta, escolhe seu nome/foto/cor de perfil — suas anotações pessoais (diário, teorias, cartas) ficam separadas até o momento certo de revelar.
 
 ## Como rodar
 
@@ -14,26 +14,21 @@ Acesse `http://localhost:3000`. Na primeira vez, crie sua conta na aba **Cadastr
 ## Funcionalidades
 
 - **Login/Cadastro** — cada pessoa tem sua própria conta, com "esqueci minha senha".
-- **Meu perfil** — nome, foto e uma cor própria (aparece no avatar do topo e nas etiquetas de "quem fez o quê" em Rolês/Presentes/Metas/Filmes).
+- **Meu perfil** — nome, foto e uma cor própria (aparece no avatar do topo e nas etiquetas de "quem fez o quê").
 - **Calendário** — provas, atividades, trabalhos, com tema/disciplina, equipe e descrição, compartilhado entre todos os logados; eventos podem repetir toda semana até uma data. Clicar num evento mostra os detalhes; editar é um botão à parte.
-- **Nossa Timeline** — linha do tempo com rolês feitos, livros concluídos e datas especiais, tudo junto em ordem cronológica.
-- **Biblioteca** — livros planejados, lendo, prontos pra trocar, concluídos e abandonados, em ordem de leitura (lendo agora em destaque, com progresso). Busca automática de livro (Google Books/Open Library), roleta visual (capa + título) pra sortear o próximo, progresso de leitura por capítulo, e uma "carta pro futuro" selada ao começar um livro (só revela quando as duas terminam).
-- **Diário** — impressão, emoções e frase favorita por capítulo (privado, cada um só vê o seu). A nota final só aparece depois de chegar no último capítulo.
+- **Nossa Timeline** — linha do tempo com livros concluídos e datas especiais, em ordem cronológica.
+- **Biblioteca** — livros planejados, lendo, prontos pra trocar, concluídos e abandonados, em ordem de leitura (lendo agora em destaque, com progresso). Busca automática de livro (Google Books/Open Library), roleta visual (capa + título) pra sortear o próximo, progresso de leitura por capítulo, e uma "carta pro futuro" selada ao começar um livro (só revela quando as duas terminam). O **placar da leitura** mostra o livro de cada uma lado a lado, com capítulos feitos e a previsão de término no ritmo atual.
+- **Diário** — impressão, emoções e frase favorita por capítulo (durante a leitura, cada uma só vê o seu; quando o livro é concluído, o diário das duas aparece na cápsula do tempo das Memórias). A nota final aparece no último capítulo; livros sem número de capítulos têm o botão "Terminei este livro".
 - **Secreto** — sua teoria sobre o capítulo fica travada até a outra pessoa também enviar a dela; aí revela as duas juntas.
-- **Discussão** — chat por capítulo, liberado só depois da revelação do Secreto.
+- **Discussão** — chat por capítulo (ao vivo), liberado só depois da revelação do Secreto.
 - **Estatísticas** — meta anual, hall da fama, sequência de leitura, notas médias, gêneros mais lidos, sugestões por pessoa.
 - **Premiações** — melhor personagem, cena favorita, teoria mais maluca e maior surpresa de cada livro (também reveladas só depois que as duas responderem).
 - **Memórias** — mural de frases favoritas e uma "cápsula do tempo" por livro concluído, com fotos, diário completo, premiações e as cartas seladas.
 - **Relatórios** — registro de tópicos abordados, sugestões e feedback dos encontros do clube.
-- **Filmes/Séries** — busca online (iTunes Search, sem chave) com pôster/sinopse/ano, lista pra assistir junto, com status (para assistir / assistindo / assistido).
-- **Rolês** — planejar saídas com data, local, link do mapa e foto, ou deixar só como ideia no banco pra sortear depois; ao marcar como feito, dá pra avaliar de 1 a 5 estrelas e montar um álbum de fotos daquele rolê (aba própria).
-- **Metas** — metas financeiras de longo prazo (ex: comprar casa, comprar carro/moto), com barra de progresso e registro de quanto já foi guardado.
-- **Lista de desejos** — coisas que qualquer uma das duas quer, com link/preço opcional, marcar como já dado.
 - **Datas especiais** — aniversário de namoro (repete todo ano) ou datas únicas, com contagem de dias e um selo no cabeçalho pra próxima chegando.
-- **Notificações** — avisos para o grupo, e um sino no topo com o feed de atividades da outra pessoa.
-- **Importar do Clube do Livro antigo** — traz o backup `.json` do site anterior (formato com campos fixos por pessoa) e converte pro formato daqui.
+- **Sino de atividades** — um sino no topo com o feed do que a outra pessoa fez no clube (diário, teoria, carta, nota).
 - **Backup** — baixa (e restaura) tudo em `.json`.
-- Visual próprio (rose/sage/creme, cards planos, tipografia Fraunces + Inter), com um fundo discreto de bolinhas/corações flutuando e frases favoritas passando.
+- Visual de "diário aconchegante", igual ao da Minha Estante (papel, tinta azul-noite, amora, letra de caderno).
 
 ## Stack
 
@@ -68,13 +63,7 @@ public/
       estatisticas.js
       premiacoes.js
       relatorios.js
-      filmes.js
-      roles.js
-      metas.js
-      presentes.js
       datas-especiais.js
-      chat.js
-      notificacoes.js
       config.js
       sino.js
       fundo-frases.js
@@ -180,7 +169,7 @@ Cada arquivo em `features/` só conversa com o Firestore através de `js/core/db
 
 ### Configurando fotos (Cloudinary + Worker da Cloudflare)
 
-O upload de foto (Rolês, Memórias, Config) precisa desses dois serviços gratuitos configurados. Sem eles, os campos de foto continuam funcionando normalmente — só o botão de upload não vai funcionar até isso ser configurado.
+O upload de foto (Memórias, Config) precisa desses dois serviços gratuitos configurados. Sem eles, os campos de foto continuam funcionando normalmente — só o botão de upload não vai funcionar até isso ser configurado.
 
 1. **Cloudinary** — crie uma conta grátis em [cloudinary.com](https://cloudinary.com). No Dashboard, anote: **Cloud name**, **API Key** e **API Secret**.
 2. **Worker da Cloudflare** — em [dash.cloudflare.com](https://dash.cloudflare.com), crie um Worker novo (Workers & Pages → Create → Create Worker), cole o conteúdo de `cloudflare-worker/worker.js` deste repositório no editor, e publique.

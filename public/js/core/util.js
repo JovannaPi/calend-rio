@@ -198,3 +198,8 @@ export function personTag(nome, uid) {
   span.textContent = nome ? nome.split(" ")[0] : "Alguém";
   return span;
 }
+
+/** Hoje no fuso do aparelho (AAAA-MM-DD). `toISOString()` usa UTC e, à noite no Brasil, já dá o dia seguinte. */
+export function hojeLocal(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}

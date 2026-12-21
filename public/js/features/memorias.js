@@ -1,7 +1,6 @@
 import { onAuth } from "../core/auth.js";
 import {
   listenLivros,
-  listarTodosCapitulos,
   listenPremiacao,
   listarCapitulosUmaVez,
   listenFotosMemoria,
@@ -23,16 +22,23 @@ async function muralFrases(concluidos) {
   const section = el("div");
   if (concluidos.length === 0) return section;
 
-  const idsConcluidos = new Set(concluidos.map((l) => l.id));
-  const capitulos = await listarTodosCapitulos();
+  // Lê os capítulos livro a livro (não depende de regra especial do Firestore) e, se algum
+  // falhar, o mural só fica sem aquelas frases — as cápsulas dos livros continuam aparecendo.
   const frases = [];
-  capitulos.forEach((cap) => {
-    if (!idsConcluidos.has(cap.livroId)) return;
-    const livro = concluidos.find((l) => l.id === cap.livroId);
-    Object.values(cap.entradas || {}).forEach((e) => {
-      if (e.frase) frases.push({ texto: e.frase, nome: e.name, livroTitulo: livro?.titulo || "" });
-    });
-  });
+  await Promise.all(
+    concluidos.map(async (livro) => {
+      try {
+        const capitulos = await listarCapitulosUmaVez(livro.id);
+        capitulos.forEach((cap) => {
+          Object.values(cap.entradas || {}).forEach((e) => {
+            if (e.frase) frases.push({ texto: e.frase, nome: e.name, livroTitulo: livro.titulo });
+          });
+        });
+      } catch (err) {
+        console.warn("Mural: não consegui ler os capítulos de", livro.titulo, err);
+      }
+    })
+  );
   if (frases.length === 0) return section;
 
   section.appendChild(el("h2", null, "Mural de frases favoritas"));
@@ -210,14 +216,17 @@ async function montarCorpoCapsula(livro, bodyEl) {
   }
   bodyEl.appendChild(cartasCard);
 
-  bodyEl.appendChild(el("p", "empty-hint footer-note", "Esta página nunca mais muda. É a memória permanente deste livro."));
+  bodyEl.appendChild(el("p", "empty-hint footer-note", "É a memória deste livro: diário, fotos, premiações e cartas, tudo num lugar só."));
 }
 
-async function render() {
-  content.innerHTML = "";
-  const concluidos = livros.filter((l) => l.status === "concluido");
+let ultimoConjunto = null;
 
-  content.appendChild(await muralFrases(concluidos));
+async function render() {
+  const concluidos = livros.filter((l) => l.status === "concluido");
+  const conjunto = concluidos.map((l) => `${l.id}:${l.titulo}:${l.capaUrl || ""}`).sort().join("|");
+  if (conjunto === ultimoConjunto) return;
+  ultimoConjunto = conjunto;
+  content.innerHTML = "";
 
   if (concluidos.length === 0) {
     content.appendChild(el("p", "empty-hint", "Concluam o primeiro livro para criar memórias!"));
@@ -225,7 +234,11 @@ async function render() {
   }
 
   content.appendChild(el("p", "empty-hint", "Cada livro que vivemos juntas, guardado pra sempre."));
+  const mural = el("div");
+  content.appendChild(mural);
   concluidos.forEach((livro) => content.appendChild(capsulaDoTempo(livro)));
+  // o mural carrega depois, sem segurar as cápsulas
+  muralFrases(concluidos).then((m) => { if (ultimoConjunto === conjunto) mural.replaceWith(m); });
 }
 
 onAuth((user) => {

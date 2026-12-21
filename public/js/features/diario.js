@@ -5,9 +5,10 @@ import {
   listenCapitulo,
   salvarCapitulo,
   atualizarLivro,
+  updateConfig,
   registrarAtividade,
 } from "../core/db.js";
-import { capituloLembrado, lembrarCapitulo, confetti, el, rascunho, barraEscritaRapida } from "../core/util.js";
+import { capituloLembrado, lembrarCapitulo, confetti, el, rascunho, barraEscritaRapida, hojeLocal } from "../core/util.js";
 
 const SUGESTOES_IMPRESSAO = [
   "📖 Adorei esse capítulo",
@@ -135,6 +136,18 @@ function atualizarExtras(livro) {
   notasArea.innerHTML = "";
   if (livro.totalCapitulos && capNum >= livro.totalCapitulos) {
     notasArea.appendChild(notasFinais(livro));
+  } else if (!livro.totalCapitulos) {
+    // Sem o nº de capítulos não dá para saber qual é o último: deixa terminar quando quiser.
+    const card = el("div", "panel-card");
+    card.appendChild(el("p", "empty-hint", "Este livro não tem o número de capítulos cadastrado. Quando terminar de ler, é só avisar aqui."));
+    const abrir = el("button", "status-chip", "Terminei este livro");
+    abrir.type = "button";
+    abrir.addEventListener("click", () => {
+      card.innerHTML = "";
+      card.appendChild(notasFinais(livro));
+    });
+    card.appendChild(abrir);
+    notasArea.appendChild(card);
   }
 }
 
@@ -211,10 +224,9 @@ function renderCapitulo(livro) {
       try {
         await comTimeout(
           salvarCapitulo(livro.id, capNum, {
-            [`entradas.${me.uid}.impressao`]: impressaoInput.value,
-            [`entradas.${me.uid}.emocoes`]: emocoesSelecionadas,
-            [`entradas.${me.uid}.frase`]: fraseInput.value,
-            [`entradas.${me.uid}.name`]: me.name,
+            entradas: {
+              [me.uid]: { impressao: impressaoInput.value, emocoes: emocoesSelecionadas, frase: fraseInput.value, name: me.name },
+            },
           })
         );
         await registrarAtividade({
@@ -335,7 +347,7 @@ function notasFinais(livro) {
   btn.addEventListener("click", async () => {
     btn.disabled = true;
     try {
-      const hoje = new Date().toISOString().split("T")[0];
+      const hoje = hojeLocal();
       const leituras = { ...(livro.leituras || {}) };
       leituras[me.uid] = { ...(leituras[me.uid] || {}), nota: Number(slider.value), dataFim: hoje, name: me.name };
       const outrasNotas = Object.entries(leituras).filter(([uid]) => uid !== me.uid && leituras[uid].nota != null);
@@ -345,6 +357,8 @@ function notasFinais(livro) {
         status: outraJaLeu ? "concluido" : "trocar",
         leitorAtualUid: null,
       });
+      // terminou: o Diário e o Secreto deixam de apontar para este livro
+      await updateConfig({ livroAtualPorUid: { [me.uid]: null } });
       await registrarAtividade({ tipo: "nota", uid: me.uid, name: me.name, livroId: livro.id, livroTitulo: livro.titulo });
       if (outraJaLeu) confetti();
     } catch (err) {
