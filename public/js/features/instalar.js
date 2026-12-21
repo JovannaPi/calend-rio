@@ -24,3 +24,14 @@ if (btn && !instalado()) {
     dica.classList.remove("hidden");
   }
 }
+
+// ── Aviso de "sem conexão" ───────────────────────────────────────────────
+const aviso = document.createElement("div");
+aviso.className = "aviso-offline hidden";
+aviso.setAttribute("role", "status");
+aviso.textContent = "Sem conexão: o que você salvar agora pode não ir.";
+document.body.appendChild(aviso);
+const atualizarConexao = () => aviso.classList.toggle("hidden", navigator.onLine);
+window.addEventListener("online", atualizarConexao);
+window.addEventListener("offline", atualizarConexao);
+atualizarConexao();
