@@ -40,13 +40,51 @@ let unsubCap = null;
 let started = false;
 let livroAtualId = null;
 
+// Livros em que eu já li ou estou lendo (lendo agora, ou que já li e passei para a outra pessoa).
+function meusLivros() {
+  const me = getCurrentUser();
+  return livros.filter((l) => {
+    if (l.status === "lendo" && l.leitorAtualUid === me.uid) return true;
+    return ["lendo", "trocar", "concluido"].includes(l.status) && !!l.leituras?.[me.uid]?.dataInicio;
+  });
+}
+
 function livroAtual() {
   const me = getCurrentUser();
+  const candidatos = meusLivros();
+  const escolhido = localStorage.getItem(`cr_diario_livro_${me.uid}`);
   const id = config.livroAtualPorUid?.[me.uid];
   // Só vale livro que está sendo lido de verdade: o "livro atual" gravado de
   // antes pode apontar para um livro já concluído/largado.
   const apontado = livros.find((l) => l.id === id && l.status === "lendo");
-  return apontado || livros.find((l) => l.status === "lendo" && l.leitorAtualUid === me.uid) || null;
+  const lendoMeu = apontado || livros.find((l) => l.status === "lendo" && l.leitorAtualUid === me.uid) || null;
+  return candidatos.find((l) => l.id === escolhido) || lendoMeu
+    || [...candidatos].sort((a, b) => (b.leituras?.[me.uid]?.dataInicio || "").localeCompare(a.leituras?.[me.uid]?.dataInicio || ""))[0] || null;
+}
+
+function seletorDeLivro(livro) {
+  const me = getCurrentUser();
+  const lista = meusLivros();
+  if (lista.length < 2) return null;
+  const card = el("div", "panel-card");
+  card.appendChild(el("label", null, "Livro"));
+  const sel = document.createElement("select");
+  sel.id = "diarioLivroSel";
+  lista.forEach((l) => {
+    const o = document.createElement("option");
+    o.value = l.id;
+    const quem = l.status === "lendo" && l.leitorAtualUid && l.leitorAtualUid !== me.uid ? " (ela está lendo)" : l.status === "lendo" ? " (lendo)" : "";
+    o.textContent = l.titulo + quem;
+    if (l.id === livro.id) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change", () => {
+    localStorage.setItem(`cr_diario_livro_${me.uid}`, sel.value);
+    render();
+  });
+  card.appendChild(sel);
+  card.appendChild(el("p", "empty-hint", "Vocês leem o mesmo livro em momentos diferentes: o que a outra escreveu de cada capítulo aparece quando você salva o seu."));
+  return card;
 }
 
 // Só reconstrói a página inteira quando o livro atual muda (ou na primeira
@@ -64,19 +102,24 @@ function render() {
     if (unsubDiscussao) { unsubDiscussao(); unsubDiscussao = null; }
     livroAtualId = null;
     content.innerHTML = "";
-    content.appendChild(el("p", "empty-hint", "Nenhum livro em leitura. Defina o livro atual na Biblioteca."));
+    content.appendChild(el("p", "empty-hint", "Nenhum livro seu ainda. Comece um na Biblioteca."));
     return;
   }
 
-  if (livro.id === livroAtualId) {
+  // reconstrói se mudou o livro ou a lista de livros do seletor
+  const assinatura = livro.id + "|" + meusLivros().map((l) => l.id + l.status).join(",");
+  if (assinatura === livroAtualId) {
     atualizarExtras(livro);
     return;
   }
 
-  livroAtualId = livro.id;
+  livroAtualId = assinatura;
   capNum = capituloLembrado(livro.id, me.uid);
   const maxCap = livro.totalCapitulos || 99;
   content.innerHTML = "";
+
+  const seletor = seletorDeLivro(livro);
+  if (seletor) content.appendChild(seletor);
 
   const cartaArea = el("div");
   cartaArea.id = "diarioCartaArea";
