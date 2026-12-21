@@ -337,11 +337,9 @@ function desenharHero() {
   if (minha) {
     const acoes = document.createElement("div");
     acoes.className = "hero-acoes";
-    const diario = Object.assign(document.createElement("button"), { type: "button", className: "primary-btn", textContent: "Escrever no diário" });
+    const diario = Object.assign(document.createElement("button"), { type: "button", className: "primary-btn", textContent: "Escrever no nosso diário" });
     diario.addEventListener("click", () => irParaAba("diario"));
-    const secreto = Object.assign(document.createElement("button"), { type: "button", className: "status-chip", textContent: "Ver o secreto" });
-    secreto.addEventListener("click", () => irParaAba("secreto"));
-    acoes.append(diario, secreto);
+    acoes.append(diario);
     texto.appendChild(acoes);
   }
   heroEl.appendChild(texto);

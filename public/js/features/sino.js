@@ -8,7 +8,7 @@ const bellPanel = document.getElementById("bellPanel");
 
 const LABELS = {
   diario: "escreveu no diário",
-  secreto: "enviou uma teoria secreta",
+  secreto: "enviou um palpite",
   carta: "selou uma carta para o futuro",
   troca: "começou a ler um livro",
   nota: "terminou um livro e deu a nota final",
