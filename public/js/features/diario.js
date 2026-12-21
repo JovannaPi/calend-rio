@@ -488,6 +488,22 @@ function cartaStatus(livro) {
           : "Sua carta está selada. Esperando a outra pessoa escrever a dela."
       )
     );
+    // Só você pode reler (e reescrever) a sua carta; a outra pessoa só vê quando o livro for concluído.
+    const minha = cartas[me.uid];
+    if (minha?.texto) {
+      const ver = el("button", "status-chip", "Ver minha carta");
+      ver.type = "button";
+      const caixa = el("div", "reveal-box hidden");
+      caixa.appendChild(el("p", "event-meta", `Você escreveu${minha.name ? ` (${minha.name})` : ""}:`));
+      caixa.appendChild(el("p", null, `"${minha.texto}"`));
+      const reescrever = el("button", "status-chip", "Reescrever");
+      reescrever.type = "button";
+      reescrever.addEventListener("click", () => card.replaceWith(cartaFormulario(livro)));
+      caixa.appendChild(reescrever);
+      ver.addEventListener("click", () => caixa.classList.toggle("hidden"));
+      card.appendChild(ver);
+      card.appendChild(caixa);
+    }
   }
   return card;
 }
