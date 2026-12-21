@@ -1503,3 +1503,48 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
   .day-cell.today .day-number { flex: 0 0 1.9rem; width: 1.9rem; height: 1.9rem; display: flex; align-items: center; justify-content: center; padding: 0; }
 }
 #tab-config .panel-card.recolhido > h2 { margin-bottom: 0; }
+
+/* =========================================================
+   MOVIMENTO EXTRA (suave; desligado com "reduzir movimento")
+   ========================================================= */
+/* cartões entram em sequência ao abrir uma aba */
+.tab-panel.active > .panel-card, .tab-panel.active > .hero-livro, .tab-panel.active > div > .panel-card { animation: cartao-entra .45s cubic-bezier(.2, .8, .2, 1) both; }
+.tab-panel.active > :nth-child(2) { animation-delay: .06s; }
+.tab-panel.active > :nth-child(3) { animation-delay: .12s; }
+.tab-panel.active > :nth-child(4) { animation-delay: .18s; }
+.tab-panel.active > :nth-child(n+5) { animation-delay: .24s; }
+@keyframes cartao-entra { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+/* toque nos botões e nos dias */
+.primary-btn, .status-chip, .main-tab-btn, .tab-btn, .nav-btn, .share-btn, .emoji-btn { transition: transform .15s ease, background .2s, color .2s, border-color .2s, box-shadow .2s; }
+.primary-btn:active, .status-chip:active, .main-tab-btn:active, .nav-btn:active, .share-btn:active, .emoji-btn:active { transform: scale(.94); }
+.day-cell { transition: transform .15s ease, background .2s, border-color .2s, box-shadow .2s; }
+.day-cell:active { transform: scale(.94); }
+.day-cell.selected { animation: dia-pop .3s ease; }
+@keyframes dia-pop { 40% { transform: scale(1.08); } }
+.emoji-btn.active { animation: dia-pop .3s ease; }
+
+/* mês troca com um deslize leve */
+.calendar-grid { animation: mes-entra .35s ease both; }
+@keyframes mes-entra { from { opacity: 0; transform: translateY(8px); } }
+
+/* eventos do dia entram um a um */
+#eventList > *, .event-list > * { animation: cartao-entra .35s ease both; }
+#eventList > :nth-child(2), .event-list > :nth-child(2) { animation-delay: .05s; }
+#eventList > :nth-child(3), .event-list > :nth-child(3) { animation-delay: .1s; }
+
+/* progresso enche; capa do livro atual flutua; fita balança; sininho toca */
+.progress-inner { animation: encher 1s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left; }
+@keyframes encher { from { transform: scaleX(0); } }
+.hero-capa { animation: capa-flutua 6s ease-in-out infinite; }
+@keyframes capa-flutua { 50% { translate: 0 -6px; } }
+.hero-capa::before { animation: fita-balanca 5s ease-in-out infinite; }
+@keyframes fita-balanca { 50% { transform: translateX(-50%) rotate(-3deg); } }
+.bell-count:not(.hidden) ~ *, .bell-btn:has(.bell-count:not(.hidden)) svg { transform-origin: 50% 0; animation: sino 4s ease-in-out 1s infinite; }
+@keyframes sino { 0%, 12%, 100% { transform: rotate(0); } 3% { transform: rotate(14deg); } 6% { transform: rotate(-12deg); } 9% { transform: rotate(6deg); } }
+.header-special-badge { animation: batimento-leve 3.2s ease-in-out infinite; }
+@keyframes batimento-leve { 50% { transform: scale(1.03); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
+}
