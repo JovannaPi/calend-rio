@@ -95,7 +95,9 @@ function renderCalendar() {
   const active = activeTypes();
 
   calendarGrid.innerHTML = "";
-  for (let i = 0; i < 42; i++) {
+  // só as semanas que existem no mês (4 a 6), sem linha vazia sobrando
+  const semanas = Math.ceil((startOffset + new Date(year, month + 1, 0).getDate()) / 7);
+  for (let i = 0; i < semanas * 7; i++) {
     const cellDate = new Date(gridStart);
     cellDate.setDate(gridStart.getDate() + i);
     const cellStr = toDateStr(cellDate);
