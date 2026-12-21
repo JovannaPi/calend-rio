@@ -1606,3 +1606,32 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 #tab-config .panel-card.ajuste input:not([type=checkbox]):not([type=color]), #tab-config .panel-card.ajuste select, #tab-config .panel-card.ajuste textarea { max-width: 100%; box-sizing: border-box; }
 #tab-config .panel-card.ajuste > h2 + * { margin-top: 1rem; }
 #tab-config .panel-card.ajuste label { display: block; margin: .8rem 0 .3rem; }
+
+/* =========================================================
+   HISTÓRICO: timeline, estatísticas e premiações mais enxutas
+   ========================================================= */
+#tab-timeline.active, #tab-stats.active, #tab-premiacao.active { gap: .7rem; }
+#tab-timeline .panel-card:first-child { padding: .9rem 1.1rem; }
+.timeline-linha { gap: .7rem; }
+.timeline-card { padding: .75rem 1rem; }
+.timeline-card .event-title { font-size: 1.05rem; margin-top: .35rem; }
+.timeline-card .event-meta { margin: .1rem 0 0; }
+.timeline-ponto { top: 1.05rem; }
+.timeline-topo { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.timeline-topo .event-type-tag { margin: 0; font-size: .72rem; padding: 2px 9px; border-radius: 999px; }
+.timeline-data-label { font-size: .82rem; color: var(--muted); font-weight: 700; }
+
+#statsContent { display: flex; flex-direction: column; gap: .7rem; }
+#statsContent .panel-card { padding: 1rem 1.1rem; }
+#statsContent .panel-card:has(> .stat-card) { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+#statsContent .panel-card:has(> .stat-card) > h2 { grid-column: 1 / -1; margin-bottom: .1rem; }
+#statsContent .stat-card { margin: 0; min-width: 0; padding: .7rem .85rem; border-radius: 14px; box-shadow: none; background: var(--accent-light); border: 0; }
+#statsContent .stat-card:hover { transform: none; box-shadow: none; }
+#statsContent .stat-card .empty-hint { margin: 0 0 .15rem; font-size: .78rem; }
+#statsContent .stat-card .stat-value { margin: 0; font-size: 1.35rem; overflow-wrap: anywhere; }
+
+.premio-form { display: flex; flex-direction: column; gap: 1rem; }
+.premio-campo label { display: block; font-weight: 700; margin-bottom: .3rem; }
+.premio-campo textarea { min-height: 3.2rem; resize: vertical; }
+#premiacaoContent > .panel-card:first-child { padding: .8rem 1.1rem; }
+#premiacaoContent { display: flex; flex-direction: column; gap: .7rem; }
