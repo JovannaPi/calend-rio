@@ -812,7 +812,8 @@ textarea { line-height: 1.5; }
   to { transform: rotate(360deg); }
 }
 .loading-heart {
-  font-size: 2.6rem;
+  width: 3rem;
+  height: auto;
   color: var(--accent);
   animation: heartbeat 1.1s ease-in-out infinite;
 }
