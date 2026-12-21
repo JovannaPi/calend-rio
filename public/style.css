@@ -1588,7 +1588,8 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 /* =========================================================
    AJUSTES: lista organizada (cada bloco é uma linha que abre)
    ========================================================= */
-#tab-config.ajustes.active { display: flex !important; flex-direction: column; gap: .55rem; max-width: 640px; margin: 0 auto; }
+#tab-config.ajustes.active { display: flex !important; flex-direction: column; gap: .55rem; max-width: none; margin: 0; }
+@media (min-width: 900px) { #tab-config.ajustes.active { display: grid !important; grid-template-columns: 1fr 1fr; align-items: start; column-gap: 1rem; } #tab-config.ajustes .ajustes-grupo { grid-column: 1 / -1; } #tab-config.ajustes .panel-card.ajuste:not(.recolhido) { grid-column: 1 / -1; } }
 #configContent { display: contents; }
 .ajustes-grupo { margin: 1rem .3rem .1rem; font-family: var(--font-hand); font-size: 1.35rem; font-weight: 700; color: var(--accent); }
 .ajustes-grupo:first-child { margin-top: 0; }
