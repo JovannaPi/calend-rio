@@ -284,10 +284,13 @@
       <!-- =========================================================
            GRUPO: SOCIAL E AJUSTES
            ========================================================= -->
-      <section id="tab-config" class="tab-panel single-col">
+      <section id="tab-config" class="tab-panel single-col ajustes">
+        <p class="ajustes-grupo" style="order: 5">Você</p>
+        <p class="ajustes-grupo" style="order: 15">O clube</p>
+        <p class="ajustes-grupo" style="order: 55">Dados</p>
         <div id="configContent"></div>
 
-        <div class="panel-card">
+        <div class="panel-card" data-ordem="40" data-sub="Aniversários e contagem regressiva">
           <h2>Datas especiais</h2>
           <p class="empty-hint">Aniversário de namoro, viagens marcadas, o que for — marque aqui e acompanhe a contagem.</p>
           <form id="dataEspecialForm" class="inline-form">
@@ -296,11 +299,8 @@
             <label class="chip"><input type="checkbox" id="dataEspecialAnual" checked><span>Repete todo ano</span></label>
             <button type="submit" class="primary-btn">Adicionar</button>
           </form>
-        </div>
-        <div class="panel-card">
           <div id="datasEspeciaisList"></div>
         </div>
-
       </section>
 
     </main>

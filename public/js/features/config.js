@@ -14,6 +14,12 @@ import { enviarFoto } from "../core/upload.js";
 import { el } from "../core/util.js";
 
 const content = document.getElementById("configContent");
+
+// ordem e subtítulo de cada bloco dos Ajustes (a lista é montada por recolher.js)
+function definirAjuste(card, ordem, sub) {
+  card.dataset.ordem = String(ordem);
+  card.dataset.sub = sub;
+}
 let config = {};
 let livros = [];
 let started = false;
@@ -101,10 +107,13 @@ function render() {
 
   atualizarHeader();
   content.innerHTML = "";
-  content.appendChild(cardMeuPerfil());
+  const perfilCard = cardMeuPerfil();
+  definirAjuste(perfilCard, 10, "Nome, foto e a sua cor");
+  content.appendChild(perfilCard);
 
   const card = el("div", "panel-card");
-  card.appendChild(el("h2", null, "Personalização"));
+  card.appendChild(el("h2", null, "Aparência do clube"));
+  definirAjuste(card, 20, "Nome, frase e foto do topo");
 
   card.appendChild(el("label", null, "Nome do clube"));
   const nomeInput = document.createElement("input");
@@ -148,34 +157,44 @@ function render() {
   card.appendChild(uploadBtn);
   card.appendChild(fileInput);
 
-  card.appendChild(el("label", null, `Meta de livros no ano (${new Date().getFullYear()})`));
-  const metaInput = document.createElement("input");
-  metaInput.type = "number";
-  metaInput.min = "0";
-  metaInput.value = config.metaAnual || "";
-  card.appendChild(metaInput);
-  const concluidos = livros.filter((l) => l.status === "concluido").length;
-  if (config.metaAnual > 0) {
-    card.appendChild(el("p", "empty-hint", `${concluidos} de ${config.metaAnual} lidos até agora.`));
-  }
-
-  const saveBtn = el("button", "primary-btn full-width", "Salvar configurações");
+  const saveBtn = el("button", "primary-btn full-width", "Salvar");
   saveBtn.type = "button";
   saveBtn.addEventListener("click", async () => {
     await updateConfig({
       nomeclube: nomeInput.value.trim(),
       citacaoFavorita: citacaoInput.value.trim(),
       fotoUrl: fotoInput.value.trim(),
-      metaAnual: Number(metaInput.value) || 0,
     });
     saveBtn.textContent = "✓ Salvo!";
-    setTimeout(() => (saveBtn.textContent = "Salvar configurações"), 1800);
+    setTimeout(() => (saveBtn.textContent = "Salvar"), 1800);
   });
   card.appendChild(saveBtn);
   content.appendChild(card);
 
+  const metaCard = el("div", "panel-card");
+  metaCard.appendChild(el("h2", null, "Meta de leitura"));
+  definirAjuste(metaCard, 30, "Quantos livros no ano");
+  metaCard.appendChild(el("label", null, `Meta de livros no ano (${new Date().getFullYear()})`));
+  const metaInput = document.createElement("input");
+  metaInput.type = "number";
+  metaInput.min = "0";
+  metaInput.value = config.metaAnual || "";
+  metaCard.appendChild(metaInput);
+  const concluidos = livros.filter((l) => l.status === "concluido").length;
+  if (config.metaAnual > 0) metaCard.appendChild(el("p", "empty-hint", `${concluidos} de ${config.metaAnual} lidos até agora.`));
+  const salvarMeta = el("button", "primary-btn full-width", "Salvar");
+  salvarMeta.type = "button";
+  salvarMeta.addEventListener("click", async () => {
+    await updateConfig({ metaAnual: Number(metaInput.value) || 0 });
+    salvarMeta.textContent = "✓ Salvo!";
+    setTimeout(() => (salvarMeta.textContent = "Salvar"), 1800);
+  });
+  metaCard.appendChild(salvarMeta);
+  content.appendChild(metaCard);
+
   const backupCard = el("div", "panel-card");
   backupCard.appendChild(el("h2", null, "Backup"));
+  definirAjuste(backupCard, 60, "Baixar ou restaurar seus dados");
   backupCard.appendChild(
     el("p", "empty-hint", "Baixa um arquivo com todos os livros, diários, teorias e premiações.")
   );
@@ -255,7 +274,9 @@ function render() {
   backupCard.appendChild(restoreFileInput);
   content.appendChild(backupCard);
 
-  content.appendChild(cardImportarDatasAcademicas());
+  const importar = cardImportarDatasAcademicas();
+  definirAjuste(importar, 70, "Provas e entregas de 2026 (avançado)");
+  content.appendChild(importar);
 }
 
 // ── Importar datas acadêmicas (provas/trabalhos/entregas) em lote ───────
