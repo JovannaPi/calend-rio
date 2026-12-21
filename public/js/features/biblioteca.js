@@ -377,6 +377,11 @@ function render() {
   const concluidos = filtrados.filter((l) => l.status === "concluido");
   const abandonados = filtrados.filter((l) => l.status === "abandonado");
 
+  // contagens nas abas das listas e card "Lendo agora" só quando há algo
+  const contar = { nLendo: lendo, nPlanejados: planejados, nTrocar: trocar, nConcluidos: concluidos, nAbandonados: abandonados };
+  Object.entries(contar).forEach(([id, l]) => { const el = document.getElementById(id); if (el) el.textContent = l.length ? `(${l.length})` : ""; });
+  document.getElementById("cardLendo")?.classList.toggle("hidden", lendo.length === 0);
+
   renderSection("booksLendo", lendo, (livro, actions, card) => {
     if (livro.leitorAtualUid) {
       const tag = document.createElement("span");
@@ -765,4 +770,12 @@ onAuth((user) => {
     livros = lista;
     render();
   });
+});
+
+// ── Listas do clube: uma de cada vez, em abas ───────────────────────────────
+document.getElementById("listaChips")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-lista]");
+  if (!btn) return;
+  document.querySelectorAll("#listaChips [data-lista]").forEach((c) => c.classList.toggle("active", c === btn));
+  document.querySelectorAll(".estante-clube .lista-corpo").forEach((c) => c.classList.toggle("ativa", c.dataset.lista === btn.dataset.lista));
 });

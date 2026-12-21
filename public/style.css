@@ -1548,3 +1548,20 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
 }
+
+/* Biblioteca: estante do clube com abas */
+.estante-barra { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.estante-barra .search-input { flex: 1 1 200px; min-width: 0; }
+.lista-chips { display: flex; gap: .4rem; overflow-x: auto; margin: .9rem 0; padding-bottom: 2px; scrollbar-width: none; }
+.lista-chips::-webkit-scrollbar { display: none; }
+.lista-chips .status-chip { white-space: nowrap; }
+.lista-chips .n { opacity: .7; font-weight: 700; }
+.lista-corpo { display: none; }
+.lista-corpo.ativa { display: block; animation: cartao-entra .3s ease both; }
+#cardLendo.hidden { display: none; }
+#cardLendo > summary { cursor: pointer; font-family: var(--font-hand); font-size: 1.5rem; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+#cardLendo > summary::-webkit-details-marker { display: none; }
+#cardLendo > summary::after { content: "+"; color: var(--muted); font-family: "Nunito", sans-serif; }
+#cardLendo[open] > summary::after { content: "–"; }
+#cardLendo[open] > summary { margin-bottom: .8rem; }
+#cardLendo .n { font-size: 1rem; opacity: .6; margin-left: .4rem; }
