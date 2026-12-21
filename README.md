@@ -179,3 +179,7 @@ Qualquer plataforma que rode Node.js funciona (Render, Railway, Fly.io, etc.):
 
 1. `npm install`
 2. `npm start` (ou configure o comando de start da plataforma para isso)
+
+## Instalar no celular
+
+Abra o site no Chrome (Android) e toque em **Instalar app** (aparece no topo) ou em ⋮ → *Adicionar à tela inicial*. No iPhone: Compartilhar → *Adicionar à Tela de Início*. Ele abre como um app, sem barra do navegador.
