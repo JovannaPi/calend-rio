@@ -1577,3 +1577,15 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 .duas-topo h2 { font-family: var(--font-hand); font-size: 1.7rem; margin: 1.2rem 0 .6rem; }
 .duas-card { border-left: 4px solid var(--accent); }
 .duas-frase { font-family: "Lora", Georgia, serif; font-style: italic; }
+
+/* Nosso diário: respiro entre os blocos */
+#diarioContent, #diarioCapForm, #diarioDuas, #diarioCartaArea, #diarioNotasArea, #diarioDuas .duas-topo, #diarioDuas .duas-discussao { display: flex; flex-direction: column; gap: 1.1rem; }
+#diarioContent { gap: 1.25rem; }
+#diarioCapForm > .empty-hint { margin: 0; padding: 0 .3rem; }
+#diarioCapForm > .primary-btn { margin-top: .3rem; }
+#diarioDuas { margin-top: .6rem; }
+#diarioDuas .duas-topo h2 { margin: .6rem 0 0; }
+#diarioDuas .duas-topo > .empty-hint { margin: 0; }
+#diarioContent .panel-card { margin: 0; }
+#diarioContent .panel-card > label { display: block; margin-bottom: .6rem; }
+#diarioContent .panel-card textarea { margin-top: .5rem; }
