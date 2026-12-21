@@ -20,6 +20,7 @@ import "./js/features/config.js";
 import "./js/features/datas-especiais.js";
 import "./js/features/sino.js";
 import "./js/features/fundo-frases.js";
+import "./js/features/instalar.js";
 
 // =========================================================
 // CONTROLE DE NAVEGAÇÃO EM DUAS CAMADAS (PRINCIPAL E SUB-ABAS)

@@ -1,0 +1,17 @@
+{
+  "name": "Calendário e Clube do Livro",
+  "short_name": "Calendário",
+  "description": "Provas, atividades e o clube do livro a dois.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1e6d0",
+  "theme_color": "#f1e6d0",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
