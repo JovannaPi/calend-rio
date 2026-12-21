@@ -510,7 +510,6 @@ h1, h2, h3, .brand-title, .event-title { font-family: "Fraunces", "Fredoka", ser
 
 .calendar-nav h2 {
   margin: 0;
-  text-transform: capitalize;
   font-family: "Fredoka", sans-serif;
   font-weight: 600;
   font-size: 1.3rem;
@@ -611,7 +610,6 @@ h1, h2, h3, .brand-title, .event-title { font-family: "Fraunces", "Fredoka", ser
   font-size: 1.05rem;
   font-family: "Fredoka", sans-serif;
   font-weight: 600;
-  text-transform: capitalize;
 }
 
 .filters {
@@ -1374,3 +1372,68 @@ textarea { line-height: 1.5; }
 
   .memorias-grid { grid-template-columns: 1fr; }
 }
+
+
+/* =========================================================
+   VISUAL "DIÁRIO ACONCHEGANTE" — mesmo clima da Minha Estante
+   (papel kraft, tinta azul-noite, amora, bordas finas, letra de caderno).
+   Fica no fim para sobrescrever as variáveis e os componentes acima.
+   ========================================================= */
+:root {
+  --bg-a: #f1e6d0; --bg-b: #f1e6d0;
+  --paper: #fffcf3; --paper-2: #f9efd9;
+  --panel-bg: var(--paper);
+  --ink: #2c2a3d; --text: #2c2a3d; --muted: #6c6680;
+  --line: rgba(44, 42, 61, 0.16); --border: rgba(44, 42, 61, 0.16); --panel-border: rgba(44, 42, 61, 0.16);
+  --dot: rgba(44, 42, 61, 0.17);
+  --accent: #c8416a; --accent-hover: #a63d5a; --accent-light: rgba(200, 65, 106, 0.12); --today: #c8416a;
+  --accent-2: #2f8f67; --accent-2-hover: #25734f;
+  --radius: 12px;
+  --shadow: 0 1px 0 rgba(60, 40, 20, .06), 0 8px 16px -12px rgba(60, 40, 20, .4);
+  --font-hand: "Caveat", "Segoe Print", cursive;
+}
+body {
+  font-family: "Nunito", "Inter", "Segoe UI", sans-serif; color: var(--ink); background-color: var(--bg-a);
+  background-image: radial-gradient(circle, var(--dot) 1.1px, transparent 1.5px); background-size: 24px 24px;
+}
+h1, h2, h3, .brand-title, .event-title { font-family: "Lora", "Fraunces", Georgia, serif; }
+.blob, .doodles { display: none; }
+
+/* cartões e painéis: papel com borda de tinta fina */
+.app-header, .panel-card, .calendar-panel, .side-panel, .main-tabs, .sub-tabs-container, .auth-card, .modal-content, .event-card {
+  background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.panel-card:hover, .event-card:hover { transform: none; box-shadow: var(--shadow); }
+.brand-title { font-family: var(--font-hand); font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.panel-card h2, .modal-content h2 { font-family: var(--font-hand); font-size: 1.7rem; font-weight: 700; letter-spacing: 0; }
+.panel-card h2::before { background: var(--accent); width: 4px; border-radius: 2px; }
+.calendar-nav h2 { font-family: var(--font-hand); font-size: 2rem; font-weight: 700; }
+.calendar-nav h2::first-letter, .side-header h2::first-letter { text-transform: uppercase; }
+.side-header h2 { font-family: var(--font-hand); font-size: 1.5rem; font-weight: 700; }
+.subtitle { color: var(--muted); }
+.header-special-badge, .user-chip { background: var(--accent-light); color: var(--accent); border-radius: 8px; }
+
+/* botões: contidos, como na estante */
+.primary-btn, .main-tab-btn.active { background: var(--ink); color: var(--paper); border-radius: 8px; border: 1.5px solid var(--ink); box-shadow: none; }
+.primary-btn:hover { background: color-mix(in srgb, var(--ink) 86%, var(--accent)); box-shadow: none; }
+.main-tab-btn, .tab-btn, .status-chip, .nav-btn, .escrita-chip { border-radius: 8px; border: 1.5px solid var(--line); background: transparent; color: var(--muted); font-family: "Nunito", sans-serif; font-weight: 800; box-shadow: none; }
+.main-tab-btn:hover, .status-chip:hover, .nav-btn:hover, .escrita-chip:hover { background: var(--paper-2); color: var(--ink); border-color: var(--ink-soft, var(--muted)); transform: none; }
+.status-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.nav-btn { border-radius: 50%; color: var(--ink); }
+.sub-tabs .tab-btn { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; }
+.sub-tabs .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: transparent; }
+
+/* campos */
+input, select, textarea { background: var(--paper); border: 1.5px solid var(--line); border-radius: 7px; color: var(--ink); }
+input:focus, select:focus, textarea:focus { background: var(--paper); border-color: var(--ink); box-shadow: 0 0 0 3px var(--accent-light); }
+input[type="color"] { padding: 3px; height: 44px; min-width: 64px; cursor: pointer; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 4px; }
+
+/* calendário: dia de hoje e eventos */
+.progress-outer { background: var(--accent-light); }
+.reveal-box { background: var(--paper-2); border: 1.5px dashed var(--line); border-radius: 8px; }
+.modal-content { box-shadow: 0 20px 50px -20px rgba(44, 42, 61, .5); }
+.toast { background: var(--ink); color: var(--paper); border-radius: 8px; }
+.sub-tabs, .main-tabs nav, .sub-tabs-container .sub-tabs { background: transparent; box-shadow: none; border: 0; }
+.sub-tabs-container { box-shadow: none; }
