@@ -8,6 +8,7 @@ import {
   deleteDoc,
   onSnapshot,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { feriadosDoDia, lerPreferencias } from "../core/feriados.js";
 
 const TYPE_COLORS = {
   prova: "#ef476f",
@@ -27,6 +28,7 @@ let events = [];
 let currentDate = new Date();
 let selectedDateStr = null;
 let started = false;
+let prefsFeriados = lerPreferencias();
 
 const monthLabel = document.getElementById("monthLabel");
 const calendarGrid = document.getElementById("calendarGrid");
@@ -114,6 +116,17 @@ function renderCalendar() {
     num.textContent = cellDate.getDate();
     cell.appendChild(num);
 
+    const feriados = feriadosDoDia(cellStr, prefsFeriados);
+    if (feriados.length) {
+      cell.classList.add("tem-feriado");
+      if (feriados.some((f) => f.tipo === "feriado")) cell.classList.add("feriado");
+      const fl = document.createElement("div");
+      fl.className = "day-feriado";
+      fl.textContent = feriados[0].nome;
+      fl.title = feriados.map((f) => f.nome).join(" · ");
+      cell.appendChild(fl);
+    }
+
     const dayEvents = events
       .filter((e) => e.date === cellStr && active.includes(e.type))
       .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
@@ -168,13 +181,20 @@ function renderEventList() {
   });
 
   const dayEvents = eventsForDate(selectedDateStr);
+  const feriadosDia = feriadosDoDia(selectedDateStr, prefsFeriados);
+  eventList.innerHTML = "";
+  feriadosDia.forEach((f) => {
+    const faixa = document.createElement("div");
+    faixa.className = "faixa-feriado faixa-" + f.tipo;
+    faixa.textContent = (f.tipo === "feriado" ? "Feriado · " : f.tipo === "facultativo" ? "Ponto facultativo · " : "Data comemorativa · ") + f.nome;
+    eventList.appendChild(faixa);
+  });
   if (dayEvents.length === 0) {
-    eventList.innerHTML =
-      '<p class="empty-hint">Nenhuma atividade neste dia.</p>';
+    if (!feriadosDia.length) eventList.innerHTML = '<p class="empty-hint">Nenhuma atividade neste dia.</p>';
+    else eventList.appendChild(Object.assign(document.createElement("p"), { className: "empty-hint", textContent: "Nenhuma atividade neste dia." }));
     return;
   }
 
-  eventList.innerHTML = "";
   dayEvents.forEach((ev) => eventList.appendChild(buildEventCard(ev)));
 }
 
@@ -300,6 +320,11 @@ function renderOverview() {
   }
   upcoming.forEach((ev) => overviewEvents.appendChild(buildEventCard(ev, { compact: true })));
 }
+
+window.addEventListener("feriados-mudou", () => {
+  prefsFeriados = lerPreferencias();
+  renderAll();
+});
 
 function renderAll() {
   renderCalendar();

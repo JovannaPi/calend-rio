@@ -20,6 +20,7 @@ import "./js/features/datas-especiais.js";
 import "./js/features/sino.js";
 import "./js/features/fundo-frases.js";
 import "./js/features/instalar.js";
+import "./js/features/feriados-config.js";
 import "./js/features/recolher.js";
 
 // =========================================================
