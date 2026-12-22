@@ -1630,11 +1630,22 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 #statsContent .stat-card .empty-hint { margin: 0 0 .15rem; font-size: .78rem; }
 #statsContent .stat-card .stat-value { margin: 0; font-size: 1.35rem; overflow-wrap: anywhere; }
 
-.premio-form { display: flex; flex-direction: column; gap: 1rem; }
-.premio-campo label { display: block; font-weight: 700; margin-bottom: .3rem; }
-.premio-campo textarea { min-height: 3.2rem; resize: vertical; }
-#premiacaoContent > .panel-card:first-child { padding: .8rem 1.1rem; }
-#premiacaoContent { display: flex; flex-direction: column; gap: .7rem; }
+.premio-form { display: flex; flex-direction: column; gap: 1.1rem; }
+.premio-topo { display: flex; gap: .9rem; align-items: center; padding-bottom: .9rem; border-bottom: 1.5px dashed var(--line); }
+.premio-capa { flex: none; width: 54px; height: 78px; object-fit: cover; border-radius: 6px; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); }
+.premio-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .3rem; }
+.panel-card .premio-titulo { margin: 0; padding: 0; font-size: 1.15rem; line-height: 1.2; }
+.panel-card .premio-titulo::before { display: none; }
+.premio-andamento { margin: 0; font-size: .82rem; color: var(--muted); font-weight: 700; }
+.premio-info select { max-width: 100%; padding: .35rem .5rem; font-size: .9rem; }
+.premio-campo label { display: flex; align-items: center; gap: .5rem; font-weight: 800; margin-bottom: .35rem; }
+.premio-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .78rem; flex: none; }
+.premio-campo textarea { min-height: 3.4rem; resize: vertical; width: 100%; box-sizing: border-box; }
+.premio-outra { margin-top: .5rem; padding: .55rem .8rem; }
+.premio-outra p { margin: 0; }
+.premio-outra .event-meta { font-weight: 800; margin-bottom: .15rem; }
+.premio-dica { margin: .4rem 0 0; font-size: .82rem; color: var(--muted); font-style: italic; }
+#premiacaoContent { display: block; }
 
 /* Feriados e datas importantes na agenda */
 .day-feriado { flex: 0 0 100%; font-size: .62rem; line-height: 1.15; font-weight: 700; color: #b3523f; background: color-mix(in srgb, #e07a5f 14%, white); border-radius: 6px; padding: 1px 5px; margin: 1px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; box-sizing: border-box; }
