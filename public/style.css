@@ -1691,3 +1691,13 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 .escrita-chip { min-height: 36px; }
 .status-chip { min-height: 34px; }
 .lista-chips input, .biblioteca-busca input { min-width: 0; }
+
+/* Memórias: cabeçalho e mural em cartões, frases como citações */
+#memoriasContent { display: flex; flex-direction: column; gap: .9rem; }
+.memorias-cab { padding: .9rem 1.1rem; }
+.memorias-cab h2 { margin-bottom: .3rem; }
+.memorias-cab .empty-hint { margin: 0; }
+.mural-card .memorias-grid { gap: .8rem; }
+.frase-mural { margin: 0; padding: .3rem 0 .3rem .9rem; border-left: 3px solid var(--accent); }
+.frase-texto { margin: 0 0 .25rem; font-family: var(--font-hand); font-size: 1.35rem; line-height: 1.2; }
+.frase-autor { margin: 0; font-size: .8rem; color: var(--muted); font-weight: 700; }

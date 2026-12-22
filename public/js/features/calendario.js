@@ -35,7 +35,6 @@ const calendarGrid = document.getElementById("calendarGrid");
 const eventList = document.getElementById("eventList");
 const selectedDateLabel = document.getElementById("selectedDateLabel");
 const upcomingList = document.getElementById("upcomingList");
-const overviewEvents = document.getElementById("overviewEvents");
 
 const modal = document.getElementById("eventModal");
 const eventForm = document.getElementById("eventForm");
@@ -307,21 +306,6 @@ function renderUpcoming() {
   upcoming.forEach((ev) => upcomingList.appendChild(buildEventCard(ev, { compact: true })));
 }
 
-function renderOverview() {
-  const todayStr = toDateStr(new Date());
-  const upcoming = events
-    .filter((e) => e.date >= todayStr)
-    .sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")))
-    .slice(0, 3);
-
-  overviewEvents.innerHTML = "";
-  if (upcoming.length === 0) {
-    overviewEvents.innerHTML = '<p class="empty-hint">Nada por aqui ainda.</p>';
-    return;
-  }
-  upcoming.forEach((ev) => overviewEvents.appendChild(buildEventCard(ev, { compact: true })));
-}
-
 window.addEventListener("feriados-mudou", () => {
   prefsFeriados = lerPreferencias();
   renderAll();
@@ -331,7 +315,6 @@ function renderAll() {
   renderCalendar();
   renderEventList();
   renderUpcoming();
-  renderOverview();
 }
 
 function openModal(ev) {

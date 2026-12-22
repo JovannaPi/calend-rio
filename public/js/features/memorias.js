@@ -21,6 +21,7 @@ photoViewerModal.addEventListener("click", () => photoViewerModal.classList.add(
 async function muralFrases(concluidos) {
   const section = el("div");
   if (concluidos.length === 0) return section;
+  section.className = "panel-card mural-card";
 
   // Lê os capítulos livro a livro (não depende de regra especial do Firestore) e, se algum
   // falhar, o mural só fica sem aquelas frases — as cápsulas dos livros continuam aparecendo.
@@ -44,9 +45,9 @@ async function muralFrases(concluidos) {
   section.appendChild(el("h2", null, "Mural de frases favoritas"));
   const grid = el("div", "memorias-grid");
   frases.forEach((f) => {
-    const card = el("div", "panel-card");
-    card.appendChild(el("p", "italic", `"${f.texto}"`));
-    card.appendChild(el("p", "event-meta", `${f.nome || "Alguém"} · ${f.livroTitulo}`));
+    const card = el("blockquote", "frase-mural");
+    card.appendChild(el("p", "frase-texto", `“${f.texto}”`));
+    card.appendChild(el("p", "frase-autor", `${f.nome || "Alguém"} · ${f.livroTitulo}`));
     grid.appendChild(card);
   });
   section.appendChild(grid);
@@ -233,7 +234,10 @@ async function render() {
     return;
   }
 
-  content.appendChild(el("p", "empty-hint", "Cada livro que vivemos juntas, guardado pra sempre."));
+  const cab = el("div", "panel-card memorias-cab");
+  cab.appendChild(el("h2", null, "Nossas memórias"));
+  cab.appendChild(el("p", "empty-hint", "Cada livro que vivemos juntas, guardado pra sempre."));
+  content.appendChild(cab);
   const mural = el("div");
   content.appendChild(mural);
   concluidos.forEach((livro) => content.appendChild(capsulaDoTempo(livro)));
