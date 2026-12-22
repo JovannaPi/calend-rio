@@ -479,29 +479,38 @@ function cartaStatus(livro) {
     });
   } else {
     const outraEnviou = outras.some(([, c]) => c.enviada);
-    card.appendChild(
-      el(
-        "p",
-        "empty-hint",
-        outraEnviou
-          ? "Sua carta está selada. Vai revelar quando o livro for concluído."
-          : "Sua carta está selada. Esperando a outra pessoa escrever a dela."
-      )
+    card.classList.add("carta-selada");
+    const linha = el("div", "carta-linha");
+    const icone = el("div", "carta-icone");
+    icone.innerHTML =
+      '<svg viewBox="0 0 48 40" aria-hidden="true"><rect x="2" y="6" width="44" height="30" rx="5" fill="#fffaf0" stroke="#c9b48a" stroke-width="2"/><path d="M3 9l21 15L45 9" fill="none" stroke="#c9b48a" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="24" r="7.5" fill="#c0504d"/><path d="M24 28.5s-4.2-2.7-4.2-5.600a2.300 2.300 0 0 1 4.200-1.300 2.300 2.300 0 0 1 4.200 1.300c0 2.900-4.200 5.600-4.200 5.600z" fill="#fffaf0"/></svg>';
+    linha.appendChild(icone);
+    const textos = el("div", "carta-textos");
+    textos.appendChild(el("strong", "carta-titulo", "Sua carta está selada"));
+    textos.appendChild(
+      el("span", "carta-sub", outraEnviou ? "Vai revelar quando o livro for concluído." : "Esperando a outra pessoa escrever a dela.")
     );
+    linha.appendChild(textos);
+    card.appendChild(linha);
     // Só você pode reler (e reescrever) a sua carta; a outra pessoa só vê quando o livro for concluído.
     const minha = cartas[me.uid];
     if (minha?.texto) {
-      const ver = el("button", "status-chip", "Ver minha carta");
+      const ver = el("button", "carta-ver", "Ver minha carta");
       ver.type = "button";
-      const caixa = el("div", "reveal-box hidden");
+      ver.setAttribute("aria-expanded", "false");
+      const caixa = el("div", "reveal-box carta-aberta hidden");
       caixa.appendChild(el("p", "event-meta", `Você escreveu${minha.name ? ` (${minha.name})` : ""}:`));
       caixa.appendChild(el("p", null, `"${minha.texto}"`));
       const reescrever = el("button", "status-chip", "Reescrever");
       reescrever.type = "button";
       reescrever.addEventListener("click", () => card.replaceWith(cartaFormulario(livro)));
       caixa.appendChild(reescrever);
-      ver.addEventListener("click", () => caixa.classList.toggle("hidden"));
-      card.appendChild(ver);
+      ver.addEventListener("click", () => {
+        const aberta = caixa.classList.toggle("hidden") === false;
+        ver.textContent = aberta ? "Esconder" : "Ver minha carta";
+        ver.setAttribute("aria-expanded", String(aberta));
+      });
+      linha.appendChild(ver);
       card.appendChild(caixa);
     }
   }
