@@ -1660,3 +1660,17 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
   .side-header { flex-wrap: wrap; align-items: flex-start; }
   .side-header h2 { flex: 1 1 100%; }
 }
+
+/* Carta selada: envelope com lacre, texto e botão na lateral */
+.carta-selada { padding: .9rem 1.1rem; }
+.carta-linha { display: flex; align-items: center; gap: .9rem; }
+.carta-icone { flex: none; width: 52px; filter: drop-shadow(0 3px 5px rgba(120, 90, 40, .22)); transform: rotate(-4deg); }
+.carta-icone svg { display: block; width: 100%; height: auto; }
+.carta-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.carta-titulo { font-family: var(--font-hand); font-size: 1.4rem; font-weight: 700; line-height: 1.1; color: var(--ink); }
+.carta-sub { font-size: .85rem; color: var(--muted); line-height: 1.3; }
+.carta-ver { flex: none; margin-left: auto; font: inherit; font-weight: 800; font-size: .85rem; padding: .5rem .95rem; border-radius: 999px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+.carta-ver:hover, .carta-ver[aria-expanded="true"] { background: var(--accent); color: #fff; }
+.carta-aberta { margin-top: .8rem; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+.carta-aberta.hidden { display: none; }
+@media (max-width: 420px) { .carta-icone { width: 42px; } .carta-titulo { font-size: 1.2rem; } .carta-ver { padding: .45rem .75rem; } }
