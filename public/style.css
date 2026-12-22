@@ -1685,3 +1685,9 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 .carta-aberta { margin-top: .8rem; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
 .carta-aberta.hidden { display: none; }
 @media (max-width: 420px) { .carta-icone { width: 42px; } .carta-titulo { font-size: 1.2rem; } .carta-ver { padding: .45rem .75rem; } }
+
+/* Ajustes da auditoria: chips da biblioteca quebram linha (nenhum fica escondido), toques maiores */
+.lista-chips { flex-wrap: wrap; overflow-x: visible; }
+.escrita-chip { min-height: 36px; }
+.status-chip { min-height: 34px; }
+.lista-chips input, .biblioteca-busca input { min-width: 0; }
