@@ -252,11 +252,20 @@ function atualizarPlacar() {
   desenharPlacar();
 }
 
+function livroDoDestaque() {
+  const me = getCurrentUser();
+  return livros.find((l) => l.status === "lendo" && l.leitorAtualUid === me?.uid) || livros.find((l) => l.status === "lendo");
+}
+
 function desenharPlacar() {
   placarEl.innerHTML = "";
-  if (usuarios.length === 0) return;
+  const cartao = placarEl.closest(".panel-card");
+  if (usuarios.length === 0) { if (cartao) cartao.hidden = true; return; }
+  const destaque = livroDoDestaque();
   usuarios.forEach((u) => {
     const livro = livros.find((l) => l.status === "lendo" && l.leitorAtualUid === u.uid);
+    // o livro que já aparece em destaque no topo não se repete aqui
+    if (livro && destaque && livro.id === destaque.id) return;
     const linha = document.createElement("div");
     linha.className = "placar-linha";
     const nome = document.createElement("div");
@@ -284,6 +293,7 @@ function desenharPlacar() {
     }
     placarEl.appendChild(linha);
   });
+  if (cartao) cartao.hidden = placarEl.children.length === 0;
   desenharHero();
 }
 
