@@ -31,11 +31,20 @@ let escolhidoId = null;
 let chaveLista = null;
 const seletorEl = el("div");
 const corpoEl = el("div");
+// o que estou digitando e ainda não salvei (sobrevive quando a outra pessoa salva e a tela refaz)
+const rascunhos = {};
+
+function nomeDaOutra(meUid) {
+  for (const l of livros) {
+    for (const [uid, d] of Object.entries(l.leituras || {})) {
+      if (uid !== meUid && d.name) return d.name.split(" ")[0];
+    }
+  }
+  return "A outra pessoa";
+}
 
 function render() {
   const lista = livrosParaPremiar();
-
-
   if (lista.length === 0) {
     livroAtualId = null;
     chaveLista = null;
@@ -44,82 +53,94 @@ function render() {
     return;
   }
   if (!lista.some((l) => l.id === escolhidoId)) escolhidoId = lista[0].id;
-  if (content.firstChild !== seletorEl) {
+  if (content.firstChild !== corpoEl) {
     content.innerHTML = "";
-    content.appendChild(seletorEl);
     content.appendChild(corpoEl);
   }
   const chaveSeletor = lista.map((l) => `${l.id}:${l.titulo}`).join("|");
   if (chaveSeletor !== chaveLista) {
     chaveLista = chaveSeletor;
-    seletorEl.innerHTML = "";
-    const card = el("div", "panel-card");
-    card.appendChild(el("label", null, "Livro"));
-    const select = document.createElement("select");
-    lista.forEach((l) => {
-      const o = document.createElement("option");
-      o.value = l.id;
-      o.textContent = l.titulo;
-      select.appendChild(o);
-    });
-    select.value = escolhidoId;
-    select.addEventListener("change", () => {
-      escolhidoId = select.value;
-      livroAtualId = null;
-      render();
-    });
-    card.appendChild(select);
-    seletorEl.appendChild(card);
+    livroAtualId = null; // refaz o cabeçalho com a lista nova
   }
-
-  renderLivro(lista.find((l) => l.id === escolhidoId));
+  renderLivro(lista.find((l) => l.id === escolhidoId), lista);
 }
 
-// Só reconstrói quando o livro escolhido muda de verdade (não a cada mudança alheia
-// em config/livros) e ignora o eco instantâneo da própria escrita — senão apaga o que
-// a pessoa está digitando e troca o botão "Salvar" assim que ela clica nele.
-function renderLivro(livro) {
+// Só reconstrói quando o livro escolhido muda de verdade e ignora o eco instantâneo da
+// própria escrita, senão apaga o que a pessoa está digitando.
+function renderLivro(livro, lista) {
   const me = getCurrentUser();
   if (livro.id === livroAtualId) return;
   livroAtualId = livro.id;
-  corpoEl.innerHTML = "";
-  const content = corpoEl;
+  const outraNome = nomeDaOutra(me.uid);
 
   if (unsubPremiacao) unsubPremiacao();
   unsubPremiacao = listenPremiacao(livro.id, (premiacao, pendente) => {
     if (pendente) return;
-    content.innerHTML = "";
-    const header = el("div", "panel-card");
-    header.appendChild(el("div", "event-title", livro.titulo));
-    header.appendChild(el("div", "empty-hint", "Premiações do livro"));
-    content.appendChild(header);
+    corpoEl.innerHTML = "";
+    const card = el("div", "panel-card premio-form");
+
+    // cabeçalho: capa, título, andamento e (se houver mais de um) troca de livro
+    const respondidas = CATEGORIAS.filter(({ key }) => (premiacao[key]?.[me.uid] || "").trim()).length;
+    const topo = el("div", "premio-topo");
+    if (livro.capaUrl) {
+      const img = document.createElement("img");
+      img.src = livro.capaUrl;
+      img.alt = "";
+      img.className = "premio-capa";
+      topo.appendChild(img);
+    }
+    const info = el("div", "premio-info");
+    info.appendChild(el("h2", "premio-titulo", livro.titulo));
+    info.appendChild(el("p", "premio-andamento", `${respondidas} de ${CATEGORIAS.length} respondidas por você`));
+    if (lista.length > 1) {
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", "Trocar de livro");
+      lista.forEach((l) => {
+        const o = document.createElement("option");
+        o.value = l.id;
+        o.textContent = l.titulo;
+        select.appendChild(o);
+      });
+      select.value = livro.id;
+      select.addEventListener("change", () => {
+        escolhidoId = select.value;
+        livroAtualId = null;
+        render();
+      });
+      info.appendChild(select);
+    }
+    topo.appendChild(info);
+    card.appendChild(topo);
 
     const valores = {};
-    const form = el("div", "panel-card premio-form");
+    CATEGORIAS.forEach(({ key, label, placeholder }, i) => {
+      const campo = el("div", "premio-campo");
+      const rotulo = el("label", null);
+      rotulo.appendChild(el("span", "premio-num", String(i + 1)));
+      rotulo.appendChild(document.createTextNode(label));
+      campo.appendChild(rotulo);
 
-    CATEGORIAS.forEach(({ key, label, placeholder }) => {
-      const card = el("div", "premio-campo");
-      card.appendChild(el("label", null, label));
       const textarea = document.createElement("textarea");
-      textarea.rows = 1;
+      textarea.rows = 2;
       textarea.placeholder = placeholder;
-      textarea.value = premiacao[key]?.[me.uid] || "";
+      const rascKey = `${livro.id}|${key}`;
+      textarea.value = rascunhos[rascKey] ?? (premiacao[key]?.[me.uid] || "");
+      textarea.addEventListener("input", () => (rascunhos[rascKey] = textarea.value));
       valores[key] = textarea;
-      card.appendChild(textarea);
+      campo.appendChild(textarea);
 
-      const respostaOutra = Object.entries(premiacao[key] || {}).find(([uid]) => uid !== me.uid);
-      const euRespondi = !!premiacao[key]?.[me.uid];
+      const respostaOutra = Object.entries(premiacao[key] || {}).find(([uid, v]) => uid !== me.uid && String(v).trim());
+      const euRespondi = !!(premiacao[key]?.[me.uid] || "").trim();
       if (respostaOutra && euRespondi) {
-        const box = el("div", "reveal-box");
-        box.appendChild(el("p", "event-meta", "A outra pessoa escolheu:"));
+        const box = el("div", "reveal-box premio-outra");
+        box.appendChild(el("p", "event-meta", `${outraNome} escolheu:`));
         box.appendChild(el("p", null, respostaOutra[1]));
-        card.appendChild(box);
+        campo.appendChild(box);
       } else if (respostaOutra && !euRespondi) {
-        card.appendChild(el("p", "empty-hint", "A outra pessoa já respondeu — salve a sua pra ver (evita spoiler)."));
+        campo.appendChild(el("p", "premio-dica", `${outraNome} já respondeu. Salve a sua para ver (sem spoiler).`));
       }
-      form.appendChild(card);
+      card.appendChild(campo);
     });
-    content.appendChild(form);
 
     const saveBtn = el("button", "primary-btn full-width", "Salvar premiações");
     saveBtn.type = "button";
@@ -132,6 +153,7 @@ function renderLivro(livro) {
           data[key] = { [me.uid]: valores[key].value };
         });
         await salvarPremiacao(livro.id, data);
+        CATEGORIAS.forEach(({ key }) => delete rascunhos[`${livro.id}|${key}`]);
         saveBtn.textContent = "✓ Salvo!";
         setTimeout(() => (saveBtn.textContent = "Salvar premiações"), 1800);
       } catch (err) {
@@ -142,7 +164,8 @@ function renderLivro(livro) {
         saveBtn.disabled = false;
       }
     });
-    content.appendChild(saveBtn);
+    card.appendChild(saveBtn);
+    corpoEl.appendChild(card);
   });
 }
 
