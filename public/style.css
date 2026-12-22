@@ -1635,3 +1635,20 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 .premio-campo textarea { min-height: 3.2rem; resize: vertical; }
 #premiacaoContent > .panel-card:first-child { padding: .8rem 1.1rem; }
 #premiacaoContent { display: flex; flex-direction: column; gap: .7rem; }
+
+/* Feriados e datas importantes na agenda */
+.day-feriado { flex: 0 0 100%; font-size: .62rem; line-height: 1.15; font-weight: 700; color: #b3523f; background: color-mix(in srgb, #e07a5f 14%, white); border-radius: 6px; padding: 1px 5px; margin: 1px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; box-sizing: border-box; }
+.day-cell.feriado .day-number { color: #c0504d; }
+.day-cell.tem-feriado:not(.feriado) .day-feriado { color: #7a6a9a; background: color-mix(in srgb, #a78bfa 14%, white); }
+.faixa-feriado { padding: .5rem .8rem; border-radius: 10px; font-weight: 700; font-size: .9rem; margin-bottom: .5rem; background: color-mix(in srgb, #e07a5f 16%, white); color: #b3523f; }
+.faixa-facultativo, .faixa-comemorativa { background: color-mix(in srgb, #a78bfa 16%, white); color: #6a5a8a; }
+.chip-feriado { display: flex; align-items: center; gap: .5rem; margin: .5rem 0; }
+@media (max-width: 640px) {
+  .day-feriado { font-size: 0; height: 5px; width: 5px; padding: 0; border-radius: 50%; background: #e07a5f; flex: 0 0 5px; margin: 1px; }
+  .day-cell.tem-feriado:not(.feriado) .day-feriado { background: #a78bfa; }
+}
+.day-cell { align-content: flex-start; }
+.day-feriado { height: fit-content; align-self: flex-start; }
+@media (max-width: 640px) { .day-feriado { height: 5px; } }
+.day-feriado { flex: 0 0 auto; align-self: stretch; }
+@media (max-width: 640px) { .day-feriado { flex: 0 0 5px; align-self: auto; } }
