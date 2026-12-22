@@ -533,7 +533,7 @@ h1, h2, h3, .brand-title, .event-title { font-family: "Fraunces", "Fredoka", ser
 
 .weekdays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   text-align: center;
   color: var(--muted);
   font-size: 0.78rem;
@@ -545,7 +545,7 @@ h1, h2, h3, .brand-title, .event-title { font-family: "Fraunces", "Fredoka", ser
 
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -1652,3 +1652,11 @@ input[type="color"] { width: 64px; flex: 0 0 auto; }
 @media (max-width: 640px) { .day-feriado { height: 5px; } }
 .day-feriado { flex: 0 0 auto; align-self: stretch; }
 @media (max-width: 640px) { .day-feriado { flex: 0 0 5px; align-self: auto; } }
+
+/* Título do dia com altura fixa: trocar de dia não empurra o botão nem o resto do painel */
+.side-header { flex-wrap: nowrap; align-items: center; }
+.side-header h2 { flex: 1 1 auto; min-width: 0; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
+@media (min-width: 641px) {
+  .side-header { flex-wrap: wrap; align-items: flex-start; }
+  .side-header h2 { flex: 1 1 100%; }
+}
