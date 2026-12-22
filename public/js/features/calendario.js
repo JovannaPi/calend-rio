@@ -174,11 +174,12 @@ function renderEventList() {
     return;
   }
   const d = new Date(selectedDateStr + "T00:00:00");
-  selectedDateLabel.textContent = d.toLocaleDateString("pt-BR", {
+  const textoDia = d.toLocaleDateString("pt-BR", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
+  selectedDateLabel.textContent = textoDia.charAt(0).toUpperCase() + textoDia.slice(1);
 
   const dayEvents = eventsForDate(selectedDateStr);
   const feriadosDia = feriadosDoDia(selectedDateStr, prefsFeriados);

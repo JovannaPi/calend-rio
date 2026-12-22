@@ -70,6 +70,7 @@ function seletorDeLivro(livro) {
   card.appendChild(el("label", null, "Livro"));
   const sel = document.createElement("select");
   sel.id = "diarioLivroSel";
+  sel.setAttribute("aria-label", "Livro do diário");
   lista.forEach((l) => {
     const o = document.createElement("option");
     o.value = l.id;

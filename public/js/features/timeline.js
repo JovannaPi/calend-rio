@@ -53,7 +53,7 @@ function render() {
   listEl.innerHTML = "";
   if (entradas.length === 0) {
     listEl.innerHTML =
-      '<p class="empty-hint">Ainda não tem nada aqui — conclua um livro, marque um rolê como feito ou adicione uma data especial que ela aparece aqui.</p>';
+      '<p class="empty-hint">Ainda não tem nada aqui — conclua um livro ou adicione uma data especial que ela aparece aqui.</p>';
     return;
   }
 
