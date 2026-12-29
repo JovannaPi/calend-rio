@@ -4,6 +4,7 @@
 // pros dois casos sem precisar de duas versões do site.
 import { onAuth } from "./auth.js";
 import { BiometricAuth } from "../vendor/biometric-auth.bundle.js";
+import { hojeLocal } from "./util.js";
 
 const Capacitor = window.Capacitor;
 const nativo = !!Capacitor?.isNativePlatform?.();
@@ -117,8 +118,9 @@ if (nativo) {
     const hoje = new Date();
     const amanha = new Date(hoje);
     amanha.setDate(amanha.getDate() + 1);
-    const hojeStr = hoje.toISOString().split("T")[0];
-    const amanhaStr = amanha.toISOString().split("T")[0];
+    // data do aparelho (toISOString usa UTC e, à noite no Brasil, já daria o dia seguinte)
+    const hojeStr = hojeLocal(hoje);
+    const amanhaStr = hojeLocal(amanha);
 
     const avisados = jaAvisados();
     const proximos = eventos.filter(
